@@ -1,0 +1,10 @@
+.dev.vars
+.env
+.env.*
+node_modules/
+.wrangler/
+dist/
+.DS_Store
+Thumbs.db
+.agents/
+GEMINI.md

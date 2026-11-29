@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipBob 166 vs 139 DIM Weight Calculator — FulfillAudit</title>
+  <meta name="description" content="Compare ShipBob's US domestic 166 dimensional weight divisor (over 1,728 in³) against commercial 139 carrier divisors and 2026 AHS/LPS thresholds." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://fulfillaudit.com/shipbob-dim-weight-calculator/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ShipBob 166 vs 139 DIM Weight Calculator — FulfillAudit" />
+  <meta property="og:description" content="See how a 139 vs 166 DIM divisor inflates billable package weight on cartons over 1,728 cubic inches." />
+  <meta property="og:url" content="https://fulfillaudit.com/shipbob-dim-weight-calculator/" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "ShipBob 166 vs 139 DIM Weight Divisor Explained",
+        "url": "https://fulfillaudit.com/shipbob-dim-weight-calculator/",
+        "publisher": { "@type": "Organization", "name": "FulfillAudit", "url": "https://fulfillaudit.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fulfillaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "ShipBob 166 vs 139 DIM Weight Calculator", "item": "https://fulfillaudit.com/shipbob-dim-weight-calculator/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <a href="/" class="text-base font-bold text-[#0B0F17]" translate="no">FulfillAudit</a>
+      <nav class="flex items-center gap-4 text-xs font-semibold text-[#475467]">
+        <a href="/#calculator" class="hover:text-[#0B0F17]">Open Interactive Calculator</a>
+        <a href="/#audit" class="btn-primary px-3 py-1.5 text-xs">Audit ShipBob CSVs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8 space-y-4">
+      <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">ShipBob 166 vs 139 DIM Weight Divisor Explained</h1>
+      <p class="text-sm text-[#475467]">ShipBob applies a <strong>166</strong> dimensional (DIM) weight divisor to US domestic shipments whose cubic volume exceeds <strong>1,728 in&sup3;</strong> (1 cubic foot). Commercial carrier daily tariffs (UPS/FedEx) commonly use <strong>139</strong>. Applying 139 instead of 166 inflates billable package weight on every oversized carton.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
+        <div class="p-4 rounded-xl bg-[#ECFDF5] border border-[#065F46] space-y-1">
+          <div class="font-bold text-[#065F46]">ShipBob US Domestic (&gt; 1,728 in&sup3;)</div>
+          <div class="tabular text-base font-bold text-[#0B0F17]">CEIL((L &times; W &times; H) &divide; 166)</div>
+          <p class="text-[#475467]">Example: 18 &times; 14 &times; 10 in = 2,520 in&sup3; &rarr; 2,520 &divide; 166 = <strong>16 lb</strong> billable.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FEF3F2] border border-[#E4E7EC] space-y-1">
+          <div class="font-bold text-[#B42318]">Commercial Carrier Retail (&divide; 139)</div>
+          <div class="tabular text-base font-bold text-[#0B0F17]">CEIL((L &times; W &times; H) &divide; 139)</div>
+          <p class="text-[#475467]">Same 18 &times; 14 &times; 10 in carton &rarr; 2,520 &divide; 139 = <strong>19 lb</strong> billable (+3 lb inflation).</p>
+        </div>
+      </div>
+      <div class="pt-3 flex flex-wrap gap-3">
+        <a href="/#calculator" class="btn-primary px-4 py-2.5 text-xs font-semibold">Launch Live 166 vs 139 Calculator &rarr;</a>
+        <a href="/#audit" class="btn-secondary px-4 py-2.5 text-xs font-semibold">Audit Your Export Orders CSV (Zero PII)</a>
+      </div>
+    </section>
+
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 space-y-3 text-xs text-[#475467]">
+      <h2 class="text-lg font-bold text-[#0B0F17]">2026 Carrier Additional Handling (AHS) &amp; Large Package (LPS) Triggers</h2>
+      <p>FulfillAudit also checks whether billed AHS or LPS surcharges match published 2026 physical thresholds after rounding dimensions with <code>Math.ceil()</code>:</p>
+      <ul class="space-y-1">
+        <li><strong>AHS Triggers:</strong> Actual weight &ge; 50 lb, longest side &gt; 48&Prime;, second-longest side &gt; 30&Prime;, Length + Girth &gt; 105&Prime;, or cubic volume &gt; 10,368 in&sup3;. AHS is waived when LPS applies on the same shipment.</li>
+        <li><strong>LPS Triggers:</strong> Actual weight &gt; 110 lb, longest side &gt; 96&Prime;, Length + Girth &gt; 130&Prime;, or cubic volume &gt; 17,280 in&sup3;.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap justify-between gap-2">
+    <a href="/" class="underline hover:text-[#0B0F17]">&larr; Back to FulfillAudit Workbench</a>
+    <span>Independent reconciliation utility &middot; Not affiliated with ShipBob, UPS, or FedEx.</span>
+  </footer>
+</body>
+</html>

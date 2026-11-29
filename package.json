@@ -1,0 +1,19 @@
+{
+  "name": "fulfillcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-PII 3PL Invoice Overcharge Auditor & Monthly SKU Landed-COGS Subledger",
+  "scripts": {
+    "build": "node tools/build_client_bundle.mjs",
+    "fixtures": "python tools/generate_q4_sample_csvs.py",
+    "test": "node tools/build_client_bundle.mjs && node tests/test_worker_and_rules.mjs",
+    "verify": "node tools/verify_release.mjs",
+    "indexnow": "node tools/ping_indexnow.mjs",
+    "dev": "npx wrangler dev --port 8787",
+    "deploy": "node tools/build_client_bundle.mjs && npx wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

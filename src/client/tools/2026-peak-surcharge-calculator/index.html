@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Peak Surcharge Calculator (UPS, FedEx, USPS &amp; Amazon FBA) — FulfillAudit</title>
+  <meta name="description" content="Free 2026 Peak Demand Surcharge Calculator for UPS (Nov 22-Dec 26), FedEx (Nov 23-Dec 27 + 10,368/17,280 in³ cubic rules), USPS (6% + 8%), and Amazon FBA ($0.32 + 3.5% fuel)." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://fulfillaudit.com/tools/2026-peak-surcharge-calculator" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2026 Peak Surcharge Calculator (UPS, FedEx, USPS &amp; Amazon FBA)" />
+  <meta property="og:description" content="Calculate Q4 2026 UPS, FedEx, USPS, and Amazon FBA peak demand surcharges, cubic triggers, and phantom off-window billing." />
+  <meta property="og:url" content="https://fulfillaudit.com/tools/2026-peak-surcharge-calculator" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "FulfillAudit 2026 Peak Surcharge Calculator",
+        "url": "https://fulfillaudit.com/tools/2026-peak-surcharge-calculator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fulfillaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "2026 Peak Surcharge Calculator", "item": "https://fulfillaudit.com/tools/2026-peak-surcharge-calculator" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What are the 2026 UPS and FedEx Peak-of-Peak dates and surcharges?",
+            "acceptedAnswer": { "@type": "Answer", "text": "UPS Peak-of-Peak runs November 22 to December 26, 2026 ($0.75 Ground, $11.90 AHS, $117.50 LPS, $590 Over Max). FedEx Peak-of-Peak runs November 23 to December 27, 2026 ($0.80 Ground, $11.85 AHS, $117.25 Oversize) with new 10,368 in³ and 17,280 in³ cubic volume triggers." }
+          },
+          {
+            "@type": "Question",
+            "name": "How does the 2026 USPS temporary peak surcharge stack?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Between October 4, 2026 and January 17, 2027, USPS applies a 6% Q4 Peak surcharge stacked with the 8% temporary demand surcharge across commercial parcels." }
+          },
+          {
+            "@type": "Question",
+            "name": "When does a carrier peak surcharge qualify as a phantom billing error?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Any peak demand surcharge billed before the carrier effective start date or after January 16 (UPS) / January 17 (FedEx and USPS), or AHS stacked on top of LPS, is dispute-eligible." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <a href="/" class="text-base font-bold text-[#0B0F17]" translate="no">FulfillAudit</a>
+      <nav class="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#475467]">
+        <a href="/tools/2026-peak-surcharge-calculator" class="text-[#0B0F17] underline">Peak Calculator</a>
+        <a href="/tools/shipbob-storage-honeycombing-calculator" class="hover:text-[#0B0F17]">Storage Honeycombing</a>
+        <a href="/tools/3pl-dispute-letter-generator" class="hover:text-[#0B0F17]">Dispute Letter Generator</a>
+        <a href="/#audit" class="btn-primary px-3 py-1.5 text-xs">Audit 3PL CSVs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="space-y-2 border-b border-[#E4E7EC] pb-4">
+        <span class="inline-block px-2.5 py-0.5 rounded bg-[#ECFDF5] text-[#065F46] text-xs font-semibold">100% Client-Side &middot; Zero Network Egress</span>
+        <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">2026 Peak Surcharge Calculator (UPS, FedEx, USPS &amp; Amazon FBA)</h1>
+        <p class="text-sm text-[#475467]">Test parcel dimensions, weight, ship date, and carrier rules&mdash;including FedEx&rsquo;s 2026 cubic triggers (10,368 in&sup3; AHS / 17,280 in&sup3; Oversize), USPS 6% + 8% stacked demand surcharge, and Amazon FBA +$0.32/unit + 3.5% fuel.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="pkCarrier" class="block font-semibold text-[#0B0F17] mb-1">Carrier / Program</label>
+              <select id="pkCarrier" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="UPS" selected>UPS (Nov 22&ndash;Dec 26 Peak-of-Peak)</option>
+                <option value="FEDEX">FedEx (Nov 23&ndash;Dec 27 + 2026 Cubic)</option>
+                <option value="USPS">USPS (Oct 4&ndash;Jan 17 · 6% + 8%)</option>
+                <option value="AMAZON_FBA">Amazon FBA / Amazon Shipping</option>
+              </select>
+            </div>
+            <div>
+              <label for="pkShipDate" class="block font-semibold text-[#0B0F17] mb-1">Ship / Label Date</label>
+              <input id="pkShipDate" type="date" value="2026-11-27" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label for="pkUnitSystem" class="block font-semibold text-[#0B0F17] mb-1">Unit System</label>
+              <select id="pkUnitSystem" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="imperial" selected>Imperial (in / lb · USD)</option>
+                <option value="metric">Metric (cm / kg · GBP)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div>
+              <label id="lblPkLen" for="pkLen" class="block font-semibold text-[#0B0F17] mb-1">Length (in)</label>
+              <input id="pkLen" type="number" min="1" step="0.5" value="24" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label id="lblPkWid" for="pkWid" class="block font-semibold text-[#0B0F17] mb-1">Width (in)</label>
+              <input id="pkWid" type="number" min="1" step="0.5" value="22" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label id="lblPkHei" for="pkHei" class="block font-semibold text-[#0B0F17] mb-1">Height (in)</label>
+              <input id="pkHei" type="number" min="1" step="0.5" value="20" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label id="lblPkWt" for="pkWt" class="block font-semibold text-[#0B0F17] mb-1">Actual Wt (lb)</label>
+              <input id="pkWt" type="number" min="0.1" step="0.5" value="18" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label id="lblPkBaseRate" for="pkBaseRate" class="block font-semibold text-[#0B0F17] mb-1">Base Shipping Rate ($)</label>
+              <input id="pkBaseRate" type="number" min="0" step="0.25" value="14.50" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label for="pkMonthlyVol" class="block font-semibold text-[#0B0F17] mb-1">Monthly Parcels</label>
+              <input id="pkMonthlyVol" type="number" min="1" step="50" value="1000" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2">
+            <div class="p-3 rounded-lg bg-[#F2F4F7]">
+              <div class="text-[#475467]">Cubic Volume</div>
+              <div id="pkCubicOut" class="tabular text-base font-bold text-[#0B0F17] mt-0.5">10,560 in³</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#F2F4F7]">
+              <div class="text-[#475467]">2026 Size Trigger</div>
+              <div id="pkSizeTriggerOut" class="tabular text-sm font-bold text-[#B42318] mt-0.5">AHS (&gt;10,368 in³)</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#ECFDF5]">
+              <div class="text-[#065F46]">Active Window</div>
+              <div id="pkWindowOut" class="tabular text-sm font-bold text-[#065F46] mt-0.5">Peak-of-Peak Active</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-xl bg-[#090D16] text-white p-6 space-y-4">
+          <div class="text-xs text-slate-400">Estimated Total 2026 Peak Demand Exposure</div>
+          <div id="pkTotalPerParcel" class="editorial-head text-5xl text-emerald-400 tabular">$12.65 / parcel</div>
+          <p id="pkMonthlyExposure" class="text-xs text-slate-300 tabular">$12,650.00 / month across 1,000 parcels</p>
+          <div id="pkBreakdownList" class="border-t border-slate-800 pt-3 space-y-1.5 text-xs text-slate-200 tabular"></div>
+          <a href="/#audit" class="btn-primary block w-full py-3 px-4 text-center text-xs font-semibold">Upload your Nov/Dec ShipBob Shipping Fee CSV to catch phantom peak surcharges billed outside cutoff dates. &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 space-y-3 text-xs text-[#475467]">
+      <h2 class="text-lg font-bold text-[#0B0F17]">2026 Q4 Peak Cutoff Windows &amp; Dispute Thresholds</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-4 rounded-xl bg-[#FAFAFC] border border-[#E4E7EC] space-y-1">
+          <div class="font-bold text-[#0B0F17]">UPS Peak-of-Peak (Nov 22 &ndash; Dec 26, 2026)</div>
+          <p>Ground Peak $0.75/parcel, AHS Peak $11.90/parcel, Large Package Surcharge Peak $117.50/parcel, Over Max Peak $590.00/parcel. Shoulder size windows run Sep 27, 2026 &ndash; Jan 16, 2027.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FAFAFC] border border-[#E4E7EC] space-y-1">
+          <div class="font-bold text-[#0B0F17]">FedEx Peak-of-Peak (Nov 23 &ndash; Dec 27, 2026)</div>
+          <p>Ground Peak $0.80/parcel, AHS Peak $11.85/parcel (with 2026 10,368 in&sup3; cubic trigger), Oversize Peak $117.25/parcel (17,280 in&sup3; cubic trigger). Shoulder windows end Jan 17, 2027.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-3 text-xs text-[#475467]">
+      <h2 class="text-lg font-bold text-[#0B0F17]">Frequently Asked Questions</h2>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]" open>
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">What are the 2026 UPS and FedEx Peak-of-Peak dates and surcharges?</summary>
+        <p class="mt-2 leading-relaxed">UPS Peak-of-Peak runs Nov 22&ndash;Dec 26, 2026 ($0.75 Ground, $11.90 AHS, $117.50 LPS, $590 Over Max). FedEx Peak-of-Peak runs Nov 23&ndash;Dec 27, 2026 ($0.80 Ground, $11.85 AHS, $117.25 Oversize).</p>
+      </details>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">How does USPS stack peak demand fees in Q4 2026?</summary>
+        <p class="mt-2 leading-relaxed">USPS applies a 6% Q4 Peak surcharge on top of the 8% temporary demand surcharge between Oct 4, 2026 and Jan 17, 2027.</p>
+      </details>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">When does a carrier peak surcharge qualify as a phantom billing error?</summary>
+        <p class="mt-2 leading-relaxed">Any peak demand surcharge billed before the carrier effective start date or after January 16 (UPS) / January 17 (FedEx and USPS), or AHS stacked on top of LPS, is dispute-eligible.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap justify-between gap-3">
+    <a href="/" class="underline hover:text-[#0B0F17]">&larr; Back to FulfillAudit 9-Rule Workbench</a>
+    <div class="flex flex-wrap gap-3">
+      <a href="/privacy/" class="underline hover:text-[#0B0F17]">Privacy (POPIA)</a>
+      <a href="/terms/" class="underline hover:text-[#0B0F17]">Terms (ECTA)</a>
+    </div>
+  </footer>
+  <script type="module" src="/tools/2026-peak-surcharge-calculator.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipBob 15.01–15.99 oz Residential Surcharge ($2.83) Cliff Explained — FulfillAudit</title>
+  <meta name="description" content="How packages weighing 15.01–15.99 oz lose USPS Ground Advantage sub-1 lb $0 residential pricing and trigger a $2.83/order residential surcharge cliff—plus how to audit Actual Weight (Oz) in Export Orders." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://fulfillaudit.com/shipbob-15-oz-residential-surcharge-cliff/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ShipBob 15.01–15.99 oz Residential Surcharge ($2.83) Cliff Explained" />
+  <meta property="og:description" content="Quantify and eliminate the $2.83/order residential surcharge cliff on 15.01–15.99 oz parcels using ShipBob Export Orders CSV data." />
+  <meta property="og:url" content="https://fulfillaudit.com/shipbob-15-oz-residential-surcharge-cliff/" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "ShipBob 15.01–15.99 oz Residential Surcharge ($2.83) Cliff Explained",
+        "url": "https://fulfillaudit.com/shipbob-15-oz-residential-surcharge-cliff/",
+        "publisher": { "@type": "Organization", "name": "FulfillAudit", "url": "https://fulfillaudit.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fulfillaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "ShipBob 15 oz Residential Cliff", "item": "https://fulfillaudit.com/shipbob-15-oz-residential-surcharge-cliff/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why do 15.01–15.99 oz ShipBob shipments trigger a $2.83 residential surcharge?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Packages strictly under 1 lb qualify for USPS Ground Advantage sub-1 lb commercial rates with $0 residential surcharge. When dunnage or scale rounding pushes a 15.01–15.99 oz parcel into a 1 lb commercial ground tier, residential delivery surcharges ($2.83/order) immediately apply." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I find 15.01–15.99 oz residential surcharge rows in my ShipBob exports?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Join your ShipBob Shipping Fee billing export against Export Orders / Analytics Order Details on Shipment ID, convert Actual Weight (Oz) without rounding up to 1 lb, and filter Residential Surcharge lines where actual weight sits between 15.01 and 15.99 oz." }
+          },
+          {
+            "@type": "Question",
+            "name": "How can DTC brands fix the 15 oz cliff permanently?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Switch from corrugated boxes to poly mailers (saving 1.5–3 oz), remove excess kraft dunnage, and re-weigh the master SKU in ShipBob's warehouse management system so packed weight stays at or below 15.00 oz." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <a href="/" class="text-base font-bold text-[#0B0F17]" translate="no">FulfillAudit</a>
+      <nav class="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#475467]">
+        <a href="/tools/2026-peak-surcharge-calculator" class="hover:text-[#0B0F17]">Peak Calculator</a>
+        <a href="/tools/shipbob-storage-honeycombing-calculator" class="hover:text-[#0B0F17]">Storage Honeycombing</a>
+        <a href="/tools/3pl-dispute-letter-generator" class="hover:text-[#0B0F17]">Dispute Letter Generator</a>
+        <a href="/#audit" class="btn-primary px-3 py-1.5 text-xs">Audit 3PL CSVs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8 space-y-5">
+      <div class="space-y-2 border-b border-[#E4E7EC] pb-4">
+        <span class="inline-block px-2.5 py-0.5 rounded bg-[#FEF3F2] text-[#B42318] text-xs font-semibold">Sub-1 lb Margin Leak &middot; $2.83 / Order Cliff</span>
+        <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">ShipBob 15.01&ndash;15.99 oz Residential Surcharge ($2.83) Cliff Explained</h1>
+        <p class="text-sm text-[#475467]">Half an ounce of kraft paper or a slightly heavier mailer can silently add <strong>$2.83 per order</strong> in residential delivery surcharges. Sub-1 lb USPS Ground Advantage shipments carry $0 residential fees, yet parcels weighed between <strong>15.01 oz and 15.99 oz</strong> frequently round up or route into commercial ground tiers where residential surcharges apply on every single D2C order.</p>
+      </div>
+
+      <div class="overflow-x-auto border border-[#E4E7EC] rounded-lg">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#F2F4F7] text-[#475467] border-b border-[#E4E7EC]">
+            <tr>
+              <th class="py-3 px-4 font-semibold">Monthly Orders in 15.01&ndash;15.99 oz Band</th>
+              <th class="py-3 px-4 font-semibold text-right">Surcharge / Order</th>
+              <th class="py-3 px-4 font-semibold text-right">Monthly Margin Bleed</th>
+              <th class="py-3 px-4 font-semibold text-right">Annual Margin Bleed</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E4E7EC] text-[#475467] tabular">
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">500 orders / month</td>
+              <td class="py-3 px-4 text-right">$2.83</td>
+              <td class="py-3 px-4 text-right font-semibold text-[#B42318]">$1,415.00 / mo</td>
+              <td class="py-3 px-4 text-right font-bold text-[#B42318]">$16,980.00 / yr</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">1,500 orders / month</td>
+              <td class="py-3 px-4 text-right">$2.83</td>
+              <td class="py-3 px-4 text-right font-semibold text-[#B42318]">$4,245.00 / mo</td>
+              <td class="py-3 px-4 text-right font-bold text-[#B42318]">$50,940.00 / yr</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">5,000 orders / month</td>
+              <td class="py-3 px-4 text-right">$2.83</td>
+              <td class="py-3 px-4 text-right font-semibold text-[#B42318]">$14,150.00 / mo</td>
+              <td class="py-3 px-4 text-right font-bold text-[#B42318]">$169,800.00 / yr</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-[#FAFAFC] border border-[#E4E7EC] space-y-2">
+          <div class="font-bold text-[#0B0F17]">How to Audit Your Export Orders CSV</div>
+          <ul class="space-y-1 text-[#475467]">
+            <li>&bull; Export ShipBob <code>Shipping Fee</code> + <code>Export Orders</code> (containing <code>Actual Weight (Oz)</code> and <code>Billable Weight (Oz)</code>).</li>
+            <li>&bull; Drop both CSVs into FulfillAudit (0 bytes leave your browser) &mdash; Oz is normalized to lb automatically without rounding away the 15.01&ndash;15.99 oz band.</li>
+            <li>&bull; Review every flagged <code>INVALID_DIM_SURCHARGE</code> residential cliff row and group by SKU to spot repeat offenders.</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-xl bg-[#ECFDF5] border border-[#065F46] space-y-2">
+          <div class="font-bold text-[#065F46]">30-Minute Packaging Fix</div>
+          <ul class="space-y-1 text-[#475467]">
+            <li>&bull; Replace 2.5&ndash;4 oz corrugated boxes with lightweight poly/bubble mailers (0.5&ndash;1.0 oz).</li>
+            <li>&bull; Remove unnecessary printed inserts or oversized kraft dunnage on 14&ndash;15 oz hero SKUs.</li>
+            <li>&bull; Request a physical SKU cubiscan re-weigh in ShipBob so billable weight stays &le;15.00 oz.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-2 flex flex-wrap gap-3">
+        <a href="/tools/shipbob-storage-honeycombing-calculator" class="btn-primary px-4 py-2.5 text-xs font-semibold">Test Your SKU in the Free 15 oz Cliff Calculator &rarr;</a>
+        <a href="/#audit" class="btn-secondary px-4 py-2.5 text-xs font-semibold">Audit Full ShipBob Export Orders CSV</a>
+        <a href="/shipbob-dim-weight-calculator/" class="btn-secondary px-4 py-2.5 text-xs font-semibold">166 vs 139 DIM Guide</a>
+      </div>
+    </section>
+
+    <section class="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-3 text-xs text-[#475467]">
+      <h2 class="text-lg font-bold text-[#0B0F17]">Frequently Asked Questions</h2>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]" open>
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">Why do 15.01&ndash;15.99 oz ShipBob shipments trigger a $2.83 residential surcharge?</summary>
+        <p class="mt-2 leading-relaxed">Packages strictly under 1 lb qualify for USPS Ground Advantage sub-1 lb commercial rates with $0 residential surcharge. When dunnage or scale rounding pushes a 15.01&ndash;15.99 oz parcel into a 1 lb commercial ground tier, residential delivery surcharges ($2.83/order) immediately apply.</p>
+      </details>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">How do I find 15.01&ndash;15.99 oz residential surcharge rows in my ShipBob exports?</summary>
+        <p class="mt-2 leading-relaxed">Join your ShipBob Shipping Fee billing export against Export Orders / Analytics Order Details on Shipment ID, convert Actual Weight (Oz) without rounding up to 1 lb, and filter Residential Surcharge lines where actual weight sits between 15.01 and 15.99 oz.</p>
+      </details>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">How can DTC brands fix the 15 oz cliff permanently?</summary>
+        <p class="mt-2 leading-relaxed">Switch from corrugated boxes to poly mailers (saving 1.5&ndash;3 oz), remove excess kraft dunnage, and re-weigh the master SKU in ShipBob's warehouse management system so packed weight stays at or below 15.00 oz.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap items-center justify-between gap-3">
+    <span>FulfillAudit is an independent reconciliation utility and is not affiliated with ShipBob, Inc. or USPS.</span>
+    <div class="flex flex-wrap gap-3">
+      <a href="/" class="underline hover:text-[#0B0F17]">Workbench</a>
+      <a href="/audit3pl-implentio-alternative/" class="underline hover:text-[#0B0F17]">Audit3PL Alternative</a>
+      <a href="/shipbob-wro-uro-receiving-fees/" class="underline hover:text-[#0B0F17]">WRO/URO Fees</a>
+      <a href="/privacy/" class="underline hover:text-[#0B0F17]">Privacy</a>
+      <a href="/terms/" class="underline hover:text-[#0B0F17]">Terms</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShipBob Clause 5.7 Billing Dispute Guide — FulfillAudit</title>
+  <meta name="description" content="How ShipBob's 30-day Clause 5.7 billing dispute deadline works and how to export an itemized Excel and Markdown credit request with zero customer PII." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://fulfillaudit.com/shipbob-clause-5-7-dispute/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ShipBob Clause 5.7 Billing Dispute Guide — FulfillAudit" />
+  <meta property="og:description" content="Preserve your 30-calendar-day invoice dispute window under ShipBob Terms of Service Clause 5.7." />
+  <meta property="og:url" content="https://fulfillaudit.com/shipbob-clause-5-7-dispute/" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "ShipBob Clause 5.7: The 30-Day Billing Dispute Clock",
+        "url": "https://fulfillaudit.com/shipbob-clause-5-7-dispute/",
+        "publisher": { "@type": "Organization", "name": "FulfillAudit", "url": "https://fulfillaudit.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fulfillaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "ShipBob Clause 5.7 Billing Dispute Guide", "item": "https://fulfillaudit.com/shipbob-clause-5-7-dispute/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <a href="/" class="text-base font-bold text-[#0B0F17]" translate="no">FulfillAudit</a>
+      <nav class="flex items-center gap-4 text-xs font-semibold text-[#475467]">
+        <a href="/#notice" class="hover:text-[#0B0F17]">Dispute Notice Preview</a>
+        <a href="/#audit" class="btn-primary px-3 py-1.5 text-xs">Run 9-Rule Audit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8 space-y-4">
+      <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">ShipBob Clause 5.7: The 30-Day Billing Dispute Clock</h1>
+      <p class="text-sm text-[#475467]">Under ShipBob&rsquo;s Terms of Service (Section 5.7), merchants must provide written notice of any disputed charges within <strong>30 calendar days</strong> of the invoice date. Charges not disputed within 30 days are typically deemed accepted.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
+        <div class="p-4 rounded-xl bg-[#FAFAFC] border border-[#E4E7EC] space-y-1">
+          <div class="font-bold text-[#0B0F17]">What FulfillAudit Checks Automatically</div>
+          <ul class="space-y-1 text-[#475467]">
+            <li>&bull; Duplicate <code>(Shipment ID, Fee Type)</code> billing across statements</li>
+            <li>&bull; Off-calendar 2026 UPS/FedEx/USPS peak demand surcharges</li>
+            <li>&bull; Invalid AHS/LPS dimensional triggers &amp; double surcharges</li>
+            <li>&bull; Fulfillment &amp; surcharges billed on pre-pick Shopify cancellations</li>
+            <li>&bull; Extra-pick &amp; pre-kitted bundle pick overcounts</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-xl bg-[#FAFAFC] border border-[#E4E7EC] space-y-1">
+          <div class="font-bold text-[#0B0F17]">EDD-Anchored Lost &amp; Unscanned Claims</div>
+          <ul class="space-y-1 text-[#475467]">
+            <li>&bull; <strong>NCT (0 carrier scans):</strong> 0&ndash;30 days past Estimated Delivery Date</li>
+            <li>&bull; <strong>LIT (carrier scans, undelivered):</strong> 7&ndash;45 days past EDD (Clause 13.1)</li>
+            <li>&bull; Exports native <code>.xlsx</code> workbook with live <code>=I2-J2</code> formulas + Merchant Care CSV</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pt-3 flex flex-wrap gap-3">
+        <a href="/#audit" class="btn-primary px-4 py-2.5 text-xs font-semibold">Upload Your ShipBob CSVs (Zero PII) &rarr;</a>
+        <a href="/#notice" class="btn-secondary px-4 py-2.5 text-xs font-semibold">View Clause 5.7 Notice Format</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap justify-between gap-2">
+    <a href="/" class="underline hover:text-[#0B0F17]">&larr; Back to FulfillAudit Workbench</a>
+    <span>Independent reconciliation utility &middot; Not affiliated with ShipBob, Inc.</span>
+  </footer>
+</body>
+</html>

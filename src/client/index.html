@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="OOG3RLdwV2S9bWHL3Jhi-706f1M_3oHp-PF8--c-IZ0" />
+  <title>3PL Invoice Auditor &amp; COGS Subledger — FulfillAudit</title>
+  <meta name="description" content="Audit 3PL fulfillment invoices for overcharges and generate balanced QuickBooks Online and Xero landed-COGS journals with zero customer PII leaving your browser." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="3PL Invoice Auditor &amp; COGS Subledger — FulfillAudit" />
+  <meta property="og:description" content="Audit ShipBob, ShipMonk, and ShipHero invoices across 9 rules and export balanced QBO/Xero landed-COGS journals 100% locally in your browser." />
+  <meta property="og:url" content="https://fulfillaudit.com/" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="FulfillAudit — Zero-PII 3PL Invoice Auditor &amp; SKU Landed-COGS Subledger" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:image:alt" content="FulfillAudit — Zero-PII 3PL Invoice Auditor &amp; SKU Landed-COGS Subledger" />
+  <link rel="canonical" href="https://fulfillaudit.com/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://fulfillaudit.com/#organization",
+        "name": "FulfillAudit",
+        "url": "https://fulfillaudit.com/",
+        "logo": "https://fulfillaudit.com/favicon.svg"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://fulfillaudit.com/#website",
+        "name": "FulfillAudit",
+        "url": "https://fulfillaudit.com/",
+        "publisher": { "@id": "https://fulfillaudit.com/#organization" }
+      },
+      {
+        "@type": ["SoftwareApplication", "WebApplication"],
+        "name": "FulfillAudit",
+        "url": "https://fulfillaudit.com/",
+        "publisher": { "@id": "https://fulfillaudit.com/#organization" },
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "Zero-PII 3PL invoice overcharge auditor and monthly SKU landed-COGS subledger exporting balanced QuickBooks Online, Xero, and native Excel workbooks.",
+        "offers": [
+          { "@type": "Offer", "name": "Single-Invoice Dispute Pack", "price": "29", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Brand Watchdog & Monthly COGS Close", "price": "99", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Bookkeeper 10-Brand Pass", "price": "199", "priceCurrency": "USD" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does FulfillAudit keep customer PII off the server?",
+            "acceptedAnswer": { "@type": "Answer", "text": "All uploaded CSV and XLSX exports are parsed 100% locally inside volatile browser RAM where customer names, emails, street addresses, phone numbers, and tax or IP identifiers are stripped and 0 bytes of invoice, SKU, or audit data ever leave your browser." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why compare a 166 vs 139 dimensional weight divisor?",
+            "acceptedAnswer": { "@type": "Answer", "text": "US domestic ShipBob shipments over 1,728 cubic inches use a 166 DIM divisor, whereas commercial carrier tariffs often use 139. Applying 139 instead of 166 inflates billable package weight." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do QuickBooks Online and Xero COGS journals stay balanced?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Verified fee-credit claims are separated into 3PL Billing Claims Receivable before allocating net fulfillment costs across SKUs, ensuring Debits equal Credits to the exact cent." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+  <!-- Persistent Live Unit Economics Bar -->
+  <div class="bg-[#090D16] text-white border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <span id="piiStatusPill" class="font-semibold text-emerald-400 tabular">100% Client-Side &middot; 0 Bytes Sent</span>
+        <span class="text-slate-300">Disconnect Wi-Fi and run your CSV &mdash; 0 bytes leave your browser</span>
+        <span class="hidden md:inline text-slate-600">|</span>
+        <span class="hidden md:inline">Audit preview: <strong id="topNetRecovery" class="tabular text-emerald-300">$772.80 recoverable</strong></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="openPaywallTopBtn" type="button" class="px-2.5 py-1 rounded bg-emerald-700 text-white font-medium text-xs transition-colors duration-150 hover:bg-emerald-600">Unlock Exports ($29)</button>
+        <button id="openCmdkBtn" type="button" class="px-2.5 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 text-xs tabular">Ctrl+K</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Monolithic Velocity F Brand Mark -->
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 shrink-0" aria-hidden="true">
+          <rect width="40" height="40" rx="9" fill="#0B0F17"/>
+          <path d="M9 12H25L21 17H9V12Z" fill="#FFFFFF"/>
+          <path d="M9 20.5H18.5L15.5 25.5H9V20.5Z" fill="#98A2B3"/>
+          <path d="M18.5 25.5L22.5 29.5L31.5 14.5H26.2L21.8 22.2L18.5 20.5V25.5Z" fill="#10B981"/>
+        </svg>
+        <div>
+          <span class="text-base font-bold tracking-tight text-[#0B0F17]" translate="no">FulfillAudit</span>
+          <span class="ml-2 text-xs text-[#475467] hidden sm:inline">Zero-PII 3PL Invoice Auditor &amp; QBO/Xero Landed-COGS Subledger</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <nav id="workspaceNav" class="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#F2F4F7] border border-[#E4E7EC]" aria-label="FulfillAudit Workspace">
+          <button type="button" data-tab="audit" class="tab-btn tab-btn-active px-3 py-2 sm:py-1.5 text-xs font-semibold">Audit &amp; Triage</button>
+          <button type="button" data-tab="cogs" class="tab-btn tab-btn-idle px-3 py-2 sm:py-1.5 text-xs font-semibold">SKU Landed COGS</button>
+          <button type="button" data-tab="calculator" class="tab-btn tab-btn-idle px-3 py-2 sm:py-1.5 text-xs font-semibold">DIM &amp; Peak Calculator</button>
+          <button type="button" data-tab="firm" class="tab-btn tab-btn-idle px-3 py-2 sm:py-1.5 text-xs font-semibold">10-Brand Practice</button>
+          <button type="button" data-tab="notice" class="tab-btn tab-btn-idle px-3 py-2 sm:py-1.5 text-xs font-semibold">Dispute Notice</button>
+        </nav>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-[#475467]">
+          <a href="/tools/2026-peak-surcharge-calculator" class="hover:text-[#0B0F17]">Peak Calc</a>
+          <a href="/tools/shipbob-storage-honeycombing-calculator" class="hover:text-[#0B0F17]">Honeycombing</a>
+          <a href="/tools/3pl-dispute-letter-generator" class="hover:text-[#0B0F17]">Dispute Letter</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 6-Element High-Converting In-App Paywall Modal (Whop Native USD) -->
+  <div id="paywallModal" role="dialog" aria-modal="true" aria-labelledby="paywallHeading" class="fixed inset-0 z-50 hidden bg-black/55 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-white rounded-2xl border border-[#E4E7EC] p-6 sm:p-8 modal-scroll max-h-[90vh] overflow-y-auto space-y-6">
+      <div class="flex items-start justify-between gap-4 border-b border-[#E4E7EC] pb-4">
+        <div>
+          <h2 id="paywallHeading" class="text-xl font-bold text-[#0B0F17]">Export <span id="pwCount" class="tabular">20</span> verified claim rows (<span id="pwAmount" class="tabular text-[#B42318]">$772.80</span>) &amp; balanced ERP journals</h2>
+          <p class="text-sm text-[#475467] mt-1">30-Day Export &amp; Audit Guarantee: 100% refund of your $29 FulfillAudit fee within 30 days if the exported QBO/Xero journals fail to balance or import from unmodified exports, or if the audit flags $0 in variance candidates. We do not guarantee any recovery from your 3PL.</p>
+        </div>
+        <button id="closePaywallX" type="button" class="px-2.5 py-1 rounded text-xs font-semibold text-[#475467] border border-[#E4E7EC]">Esc</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#F2F4F7] p-3 rounded-xl border border-[#E4E7EC]">
+        <div class="bg-white rounded-lg p-3.5 border border-[#E4E7EC]">
+          <div class="font-semibold text-[#475467]">Free Browser Preview (Active)</div>
+          <ul class="mt-2 space-y-1 text-[#475467]">
+            <li>First 2 proof rows unmasked with full math</li>
+            <li>All 9 rules scored locally (0 bytes network egress)</li>
+            <li>Live SKU landed-COGS preview</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-lg p-3.5 border border-[#065F46]">
+          <div class="font-semibold text-[#065F46]">Unlocked Full Export Pack</div>
+          <ul class="mt-2 space-y-1 text-[#0B0F17]">
+            <li>Native .xlsx Dispute Workbook (<code>=I2-J2</code> &amp; <code>=SUM()</code>)</li>
+            <li>Balanced QBO (&lt;=1,000 rows) &amp; Xero Manual Journal CSVs</li>
+            <li>Merchant Care Dispute CSV &amp; Clause 5.7 Notice (.md)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="checkoutBrandInput" class="block text-xs font-semibold text-[#0B0F17]">Merchant / Practice Name (printed on Dispute Workbook &amp; Notice)</label>
+        <input id="checkoutBrandInput" type="text" value="" placeholder="Your Brand or Practice Name (e.g. Acme Goods LLC)" class="field-control w-full px-3 py-2 text-base sm:text-xs" />
+      </div>
+
+      <p id="pwCurrencyNote" class="hidden text-xs text-[#B54708] bg-[#FFFAEB] border border-[#E4E7EC] rounded-lg px-3 py-2"></p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="rounded-xl border-2 border-[#065F46] p-4 flex flex-col justify-between bg-[#ECFDF5]/40">
+          <div>
+            <div class="font-bold text-[#0B0F17]">Single-Invoice Pack</div>
+            <div class="tabular text-2xl font-bold text-[#0B0F17] mt-1">$29</div>
+            <div class="text-[#475467] mt-1">One-time USD checkout. 100% credited to $99/mo within 14 days (code <span class="tabular font-semibold text-[#0B0F17]">AUDIT29CREDIT</span>).</div>
+          </div>
+          <button type="button" data-tier="single_29" class="whopCheckoutBtn btn-primary w-full py-2.5 px-3 font-semibold mt-4">Checkout $29 (Whop USD)</button>
+        </div>
+
+        <div class="rounded-xl border border-[#E4E7EC] p-4 flex flex-col justify-between bg-white">
+          <div>
+            <div class="font-bold text-[#0B0F17]">Brand Watchdog</div>
+            <div class="tabular text-2xl font-bold text-[#0B0F17] mt-1">$99<span class="text-xs font-normal text-[#475467]">/mo</span></div>
+            <div class="text-[#475467] mt-1">1 brand, unlimited weekly 3PL invoices, 90-day drift tracking &amp; COGS close. Apply <span class="tabular font-semibold text-[#0B0F17]">AUDIT29CREDIT</span> for $70 Month 1.</div>
+          </div>
+          <button type="button" data-tier="brand_99" class="whopCheckoutBtn btn-secondary w-full py-2.5 px-3 font-semibold mt-4">Start $99/mo Plan</button>
+        </div>
+
+        <div class="rounded-xl border border-[#E4E7EC] p-4 flex flex-col justify-between bg-white">
+          <div>
+            <div class="font-bold text-[#0B0F17]">Bookkeeper 10-Brand</div>
+            <div class="tabular text-2xl font-bold text-[#0B0F17] mt-1">$199<span class="text-xs font-normal text-[#475467]">/mo</span></div>
+            <div class="text-[#475467] mt-1">$19.90/brand. Up to 10 client brands with unlimited QBO &amp; Xero closes.</div>
+          </div>
+          <button type="button" data-tier="agency_199" class="whopCheckoutBtn btn-secondary w-full py-2.5 px-3 font-semibold mt-4">Start $199/mo Pass</button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[#E4E7EC] space-y-3 text-xs text-[#475467]">
+        <details class="rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] p-2.5">
+          <summary class="cursor-pointer font-semibold text-[#0B0F17]">Already paid? Restore Purchase with Whop Receipt ID</summary>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <label for="restoreReceiptInput" class="sr-only">Whop Payment or Membership ID</label>
+            <input id="restoreReceiptInput" type="text" placeholder="pay_... or mem_..." class="field-control flex-1 px-2.5 py-1.5 text-base sm:text-xs tabular" />
+            <button id="restoreReceiptBtn" type="button" class="btn-secondary px-3 py-1.5 text-xs font-semibold">Verify &amp; Unlock</button>
+          </div>
+          <div id="restoreReceiptError" role="alert" class="hidden mt-2 rounded-lg border border-[#FECDCA] bg-[#FEF3F2] p-2.5 text-xs text-[#B42318]"></div>
+        </details>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="instantDemoUnlockBtn" type="button" class="hidden text-[#065F46] font-semibold underline">Sandbox Mode: Test Verified Unlock</button>
+          </div>
+          <button id="closePaywallEscape" type="button" class="font-semibold text-[#0B0F17] underline">Continue inspecting free preview</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette -->
+    <!-- Universal CSV Column Mapper Modal -->
+  <div id="mapperModal" role="dialog" aria-modal="true" aria-labelledby="mapperTitle" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white border border-[#E4E7EC] rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto modal-scroll">
+      <div class="flex items-start justify-between gap-3 border-b border-[#E4E7EC] pb-3">
+        <div>
+          <h2 id="mapperTitle" class="text-base font-bold text-[#0B0F17]">Universal CSV Column Mapper</h2>
+          <p class="text-xs text-[#475467]">Map custom headers from ShipBob, ShipMonk, ShipHero, Red Stag, or any custom 3PL CSV. Saved locally in your browser.</p>
+        </div>
+        <button id="closeMapperBtn" type="button" aria-label="Close column mapper" class="px-2.5 py-1 text-xs font-semibold rounded border border-[#E4E7EC] hover:bg-slate-100">Close</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div><label for="mapShipmentId" class="block font-semibold text-[#0B0F17] mb-1">Order / Shipment ID</label><select id="mapShipmentId" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapFeeType" class="block font-semibold text-[#0B0F17] mb-1">Fee / Charge Type</label><select id="mapFeeType" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapAmount" class="block font-semibold text-[#0B0F17] mb-1">Billed Amount</label><select id="mapAmount" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapChargeDate" class="block font-semibold text-[#0B0F17] mb-1">Charge Date</label><select id="mapChargeDate" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapLength" class="block font-semibold text-[#0B0F17] mb-1">Length (optional)</label><select id="mapLength" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapWidth" class="block font-semibold text-[#0B0F17] mb-1">Width (optional)</label><select id="mapWidth" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapHeight" class="block font-semibold text-[#0B0F17] mb-1">Height (optional)</label><select id="mapHeight" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div><label for="mapWeight" class="block font-semibold text-[#0B0F17] mb-1">Weight (optional)</label><select id="mapWeight" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+        <div class="col-span-2"><label for="mapSku" class="block font-semibold text-[#0B0F17] mb-1">SKU / ASIN / Offer ID (optional)</label><select id="mapSku" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs"></select></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#E4E7EC]">
+        <button id="resetMapperBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold">Reset Mapping</button>
+        <button id="saveMapperBtn" type="button" class="btn-primary px-4 py-2 text-xs font-semibold">Save &amp; Re-Run Audit</button>
+      </div>
+    </div>
+  </div>
+  <div id="cmdkModal" role="dialog" aria-modal="true" aria-label="Command Palette" class="fixed inset-0 z-50 hidden bg-black/50 flex items-start justify-center pt-20 px-4">
+    <div class="w-full max-w-lg rounded-xl bg-[#090D16] text-white border border-slate-700 overflow-hidden modal-scroll">
+      <div class="p-3.5 border-b border-slate-800 flex items-center gap-3">
+        <label for="cmdkInput" class="sr-only">Command search</label>
+        <span class="tabular text-xs text-emerald-400">&gt;</span>
+        <input id="cmdkInput" type="text" placeholder="Run action, export file, or jump to view..." class="w-full bg-transparent text-base sm:text-sm text-white focus:outline-none tabular" />
+        <button id="closeCmdkBtn" type="button" class="text-xs tabular px-2 py-0.5 rounded bg-slate-800 text-slate-300">Esc</button>
+      </div>
+      <div id="cmdkList" class="p-2 max-h-72 overflow-y-auto modal-scroll space-y-1 text-xs tabular"></div>
+    </div>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="toastBanner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden bg-[#090D16] text-white text-xs font-medium px-4 py-3 rounded-lg border border-slate-700 flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastText">Ready.</span>
+  </div>
+
+  <main id="mainContent" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-7">
+
+    <!-- ==================== TAB 1: AUDIT & J/K TRIAGE WORKBENCH ==================== -->
+    <section id="tab-audit" class="view-swap space-y-6">
+      <!-- Top Hero + Concentric Multi-CSV Dropzone -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start border-b border-[#E4E7EC] pb-6">
+        <div class="lg:col-span-5 space-y-3">
+          <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">
+            Audit ShipBob, ShipMonk &amp; ShipHero 3PL markups &amp; export balanced QBO/Xero Landed-COGS journals in 90 seconds.
+          </h1>
+          <p class="text-sm text-[#475467]">Catch carrier surcharges, storage honeycombing, WRO/URO fees, and 15 oz residential cliffs that parcel-only auditors (LateShipment, Refund Geeks) miss&mdash;100% locally in your browser across all 9 rules.</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div>
+              <label for="presetSelect" class="block text-xs font-semibold text-[#0B0F17] mb-1">3PL Provider Preset</label>
+              <select id="presetSelect" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <optgroup label="US &amp; UK 3PL Rate Cards">
+                  <option value="SHIPBOB" selected>ShipBob US (DIM &divide;166)</option>
+                  <option value="SHIPMONK">ShipMonk</option>
+                  <option value="SHIPHERO">ShipHero Fulfillment</option>
+                  <option value="RED_STAG">Red Stag Fulfillment</option>
+                  <option value="ROYAL_MAIL_EVRI">UK 3PL (Royal Mail / Evri &divide;5,000)</option>
+                  <option value="CUSTOM">Custom 3PL Rate Card</option>
+                </optgroup>
+              </select>
+            </div>
+            <div>
+              <label for="cogsBasisSelect" class="block text-xs font-semibold text-[#0B0F17] mb-1">Landed COGS Basis</label>
+              <select id="cogsBasisSelect" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="WEIGHT" selected>Billable Weight (lb / kg)</option>
+                <option value="CUBIC">Cubic Volume (in³ / cm³)</option>
+                <option value="UNITS">Units Shipped</option>
+                <option value="REVENUE">Sales Revenue</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="currencySelect" class="block text-xs font-semibold text-[#0B0F17] mb-1">Report &amp; Export Currency</label>
+              <select id="currencySelect" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="USD" selected>USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option>
+              </select>
+            </div>
+            <div>
+              <label for="unitSystemSelect" class="block text-xs font-semibold text-[#0B0F17] mb-1">CSV Dimensions Unit</label>
+              <select id="unitSystemSelect" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="imperial" selected>Imperial (in / lb)</option>
+                <option value="metric">Metric (cm / kg)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="auditDateInput" class="block text-xs font-semibold text-[#0B0F17] mb-1">Audit As-Of Date (Today &mdash; 30d SLA Clock)</label>
+            <input id="auditDateInput" type="date" value="2026-11-15" class="field-control w-full px-3 py-1.5 text-base sm:text-xs font-medium tabular" />
+          </div>
+          <details class="rounded-lg border border-[#E4E7EC] bg-white p-3 text-xs">
+            <summary class="cursor-pointer font-semibold text-[#0B0F17] flex items-center justify-between gap-2">
+              <span>Contract Rate Card Overrides (Custom MSA)</span>
+              <span id="presetSourceBadge" class="text-[11px] font-medium px-2 py-0.5 rounded bg-[#ECFDF5] text-[#065F46]">Published ShipBob Policy</span>
+            </summary>
+            <div class="grid grid-cols-2 gap-2.5 pt-3">
+              <div>
+                <label for="overrideFreePicks" class="block text-[11px] font-semibold text-[#475467] mb-1">Free Picks</label>
+                <input id="overrideFreePicks" type="number" min="0" step="1" value="4" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+              </div>
+              <div>
+                <label id="lblOverridePickRate" for="overridePickRate" class="block text-[11px] font-semibold text-[#475467] mb-1">Extra Pick ($)</label>
+                <input id="overridePickRate" type="number" min="0" step="0.01" value="0.35" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+              </div>
+              <div>
+                <label id="lblOverrideStorageCap" for="overrideStorageCap" class="block text-[11px] font-semibold text-[#475467] mb-1">Storage Cap ($/mo, MSA, 0=off)</label>
+                <input id="overrideStorageCap" type="number" min="0" step="1" value="0" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+              </div>
+              <div>
+                <label for="overrideDimDivisor" class="block text-[11px] font-semibold text-[#475467] mb-1">DIM Divisor</label>
+                <input id="overrideDimDivisor" type="number" min="1" step="1" value="166" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+              </div>
+            </div>
+          </details>
+          <details class="rounded-lg border border-[#E4E7EC] bg-white p-3 text-xs">
+            <summary class="cursor-pointer font-semibold text-[#0B0F17]">Accounting Export Mapping (match your Chart of Accounts)</summary>
+            <p class="text-[11px] text-[#475467] pt-2">Import fails if these names or codes do not exist in QuickBooks Online / Xero. Edit them to match your books before downloading. Leave blank to use defaults.</p>
+            <div class="grid grid-cols-1 gap-2.5 pt-2">
+              <div>
+                <label for="qboAcctCogs" class="block text-[11px] font-semibold text-[#475467] mb-1">QBO COGS account</label>
+                <input id="qboAcctCogs" type="text" placeholder="Cost of Goods Sold:3PL Fulfillment &amp; Freight-Out" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs" />
+              </div>
+              <div>
+                <label for="qboAcctClaims" class="block text-[11px] font-semibold text-[#475467] mb-1">QBO Claims Receivable account</label>
+                <input id="qboAcctClaims" type="text" placeholder="Other Current Assets:3PL Billing Claims Receivable" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs" />
+              </div>
+              <div>
+                <label for="qboAcctClearing" class="block text-[11px] font-semibold text-[#475467] mb-1">QBO Clearing / AP account</label>
+                <input id="qboAcctClearing" type="text" placeholder="Accounts Payable:3PL Fulfillment Clearing" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs" />
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label for="xeroCodeCogs" class="block text-[11px] font-semibold text-[#475467] mb-1">Xero COGS code</label>
+                  <input id="xeroCodeCogs" type="text" placeholder="310" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+                </div>
+                <div>
+                  <label for="xeroCodeClaims" class="block text-[11px] font-semibold text-[#475467] mb-1">Xero Claims code</label>
+                  <input id="xeroCodeClaims" type="text" placeholder="625" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+                </div>
+                <div>
+                  <label for="xeroCodeClearing" class="block text-[11px] font-semibold text-[#475467] mb-1">Xero Clearing code</label>
+                  <input id="xeroCodeClearing" type="text" placeholder="805" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs tabular" />
+                </div>
+              </div>
+              <div>
+                <label for="xeroTaxRateInput" class="block text-[11px] font-semibold text-[#475467] mb-1">Xero Tax Rate name (blank = currency default)</label>
+                <input id="xeroTaxRateInput" type="text" placeholder="Tax Exempt (0%) / No VAT / BAS Excluded" class="field-control w-full px-2.5 py-1.5 text-base sm:text-xs" />
+              </div>
+            </div>
+          </details>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="runAuditBtn" type="button" class="btn-primary px-4 py-2.5 text-xs font-semibold">Run 9-Rule Audit</button>
+            <button id="openMapperBtn" type="button" class="btn-secondary px-3 py-2.5 text-xs font-semibold">Map Custom CSV</button>
+            <button id="loadSampleBtn" type="button" class="btn-secondary px-3 py-2.5 text-xs font-semibold">Reload Q4 Sample</button>
+          </div>
+          <p id="statusBanner" class="text-xs text-[#475467]">Loaded verified Q4 2026 US DTC sample dataset locally in browser RAM.</p>
+        </div>
+
+        <!-- Concentric CSV File Inputs (Outer 16px = Inner 8px + 8px padding) -->
+        <div class="lg:col-span-7 concentric-shell">
+          <div class="concentric-inner p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold text-[#0B0F17]">Browser-Local CSV / XLSX Inputs (Zero Network Egress)</h2>
+              <span id="unlockBadge" class="tabular text-[11px] px-2.5 py-0.5 rounded bg-[#FEF3F2] text-[#B42318] font-semibold">Preview Mode (Top 2 Rows Unmasked)</span>
+            </div>
+            <div id="zeroEgressBadge" class="rounded-lg border border-[#065F46] bg-[#ECFDF5] px-3 py-2 text-xs font-semibold text-[#065F46]">
+              100% Client-Side: Disconnect Wi-Fi and run your CSV to verify 0 bytes leave your browser.
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label data-csv-role="billing" class="csv-dropzone block p-3 rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] cursor-pointer">
+                <span class="font-semibold text-[#0B0F17] block">1. 3PL Billing / 6-Invoice Batch CSV or XLSX (Required)</span>
+                <span class="text-[11px] text-[#475467] block mb-1.5">Drag all 6 ShipBob exports at once (Credits auto-netted, Shipping Fee, Return Fee, Storage, WRO/Receiving, Additional Fees)</span>
+                <input id="billingFile" type="file" accept=".csv,.xlsx" multiple class="text-xs w-full" />
+              </label>
+              <label data-csv-role="exportOrders" class="csv-dropzone block p-3 rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] cursor-pointer">
+                <span class="font-semibold text-[#0B0F17] block">2. 3PL Export Orders / Order Details (Optional)</span>
+                <span class="text-[11px] text-[#475467] block mb-1.5">Box L&times;W&times;H, lb/Oz weight (Actual/Billable Weight Oz auto-converted to lb), carrier scans &amp; SLA clock</span>
+                <input id="exportOrdersFile" type="file" accept=".csv,.xlsx" multiple class="text-xs w-full" />
+              </label>
+              <label data-csv-role="shopifyOrders" class="csv-dropzone block p-3 rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] cursor-pointer">
+                <span class="font-semibold text-[#0B0F17] block">3. Store Orders CSV (Optional)</span>
+                <span class="text-[11px] text-[#475467] block mb-1.5">Shopify/WooCommerce order cancellations &amp; SKU quantities</span>
+                <input id="shopifyOrdersFile" type="file" accept=".csv" class="text-xs w-full" />
+              </label>
+              <label data-csv-role="shopifyProducts" class="csv-dropzone block p-3 rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] cursor-pointer">
+                <span class="font-semibold text-[#0B0F17] block">4. Product Catalog CSV (Optional)</span>
+                <span class="text-[11px] text-[#475467] block mb-1.5">SKU L&times;W&times;H, grams &amp; unit mfg cost for landed-COGS</span>
+                <input id="shopifyProductsFile" type="file" accept=".csv" class="text-xs w-full" />
+              </label>
+            </div>
+
+            <!-- Export Toolbar -->
+            <div class="pt-3 border-t border-[#E4E7EC] flex flex-wrap gap-2">
+              <button id="downloadXlsxBtn" type="button" class="btn-primary px-3.5 py-2 text-xs font-semibold" disabled>Download .xlsx Dispute Workbook</button>
+              <button id="downloadQboBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold" disabled>QBO Journal CSV</button>
+              <button id="downloadXeroBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold" disabled>Xero Manual Journal</button>
+              <button id="downloadDisputeBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold" disabled>ShipBob Billing Ticket CSV</button>
+              <button id="downloadClaimsPortalBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold" disabled>Claims Portal CSV (LIT/NCT)</button>
+              <button id="downloadNoticeBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold" disabled>Dispute Notice (.md)</button>
+              <button id="copyAiTotalsBtn" type="button" class="btn-secondary px-3 py-2 text-xs font-semibold">Copy Aggregated Totals for AI (No Row Details)</button>
+            </div>
+            <p class="text-[11px] text-[#475467]">Copies aggregated rule totals only (no customer PII, Order IDs, tracking numbers, or SKUs). Check client NDA and 3PL MSA confidentiality terms before pasting into third-party AI chats.</p>
+            <details class="text-xs text-[#475467]">
+              <summary class="cursor-pointer font-semibold text-[#0B0F17]">CSV Export Guide (US/UK 3PLs) &amp; Download Sample CSV Templates</summary>
+              <ul class="mt-2 space-y-1">
+                <li><strong>ShipBob 6-Invoice Batch (.csv / .xlsx):</strong> Drop Credits, Shipping Fee, Return Fee, Storage Fee, Warehouse Receiving, and Additional Fees together + Export Orders / Analytics Order Details (Oz auto-converted to lb).</li>
+                <li><strong>ShipMonk / ShipHero / Red Stag / UK 3PL:</strong> Export invoice/fulfillment CSV; click <em>Map Custom CSV</em> if headers differ (Dropzone 1 works solo).</li>
+                <li><strong>Shopify / WooCommerce (Optional):</strong> Admin &rarr; Orders / Products &rarr; Export CSV (include Length/Width/Height or Weight for exact COGS weights &amp; storage honeycombing).</li>
+              </ul>
+              <div class="flex flex-wrap gap-2 pt-2">
+                <button type="button" data-tpl="billing" class="tplDownloadBtn btn-secondary px-2.5 py-1 text-[11px] font-semibold">Sample Billing CSV</button>
+                <button type="button" data-tpl="exportOrders" class="tplDownloadBtn btn-secondary px-2.5 py-1 text-[11px] font-semibold">Sample Shipments CSV</button>
+                <button type="button" data-tpl="shopifyOrders" class="tplDownloadBtn btn-secondary px-2.5 py-1 text-[11px] font-semibold">Sample Orders CSV</button>
+                <button type="button" data-tpl="shopifyProducts" class="tplDownloadBtn btn-secondary px-2.5 py-1 text-[11px] font-semibold">Sample Products CSV</button>
+              </div>
+            </details>
+            <details id="payloadInspectorDetails" class="rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] p-3 text-xs text-[#475467]">
+              <summary class="cursor-pointer font-semibold text-[#0B0F17] flex items-center justify-between gap-2">
+                <span>Inspect Exact Browser-Local Audit Object (0 Bytes Network Egress)</span>
+                <span id="payloadInspectorBadge" class="tabular text-[11px] font-medium px-2 py-0.5 rounded bg-[#ECFDF5] text-[#065F46]">0 Bytes Transmitted</span>
+              </summary>
+              <p id="sanitizedPayloadMeta" class="mt-2 text-[11px] text-[#475467]">Processed 100% in browser RAM with 0 bytes network egress.</p>
+              <pre id="sanitizedPayloadPreview" class="mt-2 max-h-48 overflow-y-auto overflow-x-auto rounded-lg border border-[#E4E7EC] bg-white p-2.5 text-[11px] tabular text-[#0B0F17] leading-relaxed"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Strip + Dual-Rail J/K Findings Workbench -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4">
+          <div class="text-xs text-[#475467]">Gross 3PL Invoice Spend</div>
+          <div id="kpiBilled" class="tabular text-xl font-bold text-[#0B0F17] mt-1">$0.00</div>
+        </div>
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4">
+          <div class="text-xs font-semibold text-[#B42318]">Verified Variance Candidates</div>
+          <div id="kpiRecoverable" class="tabular text-xl font-bold text-[#B42318] mt-1">$0.00</div>
+          <div id="kpiRecoverableSub" class="text-[11px] text-[#475467] mt-1 tabular"></div>
+        </div>
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4">
+          <div class="text-xs font-semibold text-[#065F46]">Net Landed COGS Pool</div>
+          <div id="kpiNetCogs" class="tabular text-xl font-bold text-[#065F46] mt-1">$0.00</div>
+        </div>
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4">
+          <div id="kpiSlaLabel" class="text-xs text-[#475467]">Clause 5.7 Filing Window</div>
+          <div id="kpiSlaDays" class="tabular text-xl font-bold text-[#0B0F17] mt-1">30 days</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 8-Col Findings Table -->
+        <div class="lg:col-span-8 bg-white border border-[#E4E7EC] rounded-xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-[#E4E7EC] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="scorecardSummary" class="font-bold text-[#0B0F17] tabular">Scanning...</span>
+            <div class="flex items-center gap-2 text-[#475467]">
+              <span>Navigate: <span class="kbd">J</span> <span class="kbd">K</span></span>
+              <button id="unlockBtn" type="button" class="font-semibold text-[#065F46] underline ml-2">Unlock All Rows ($29)</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#F2F4F7] text-[#475467] border-b border-[#E4E7EC]">
+                <tr>
+                  <th class="py-2.5 px-3 font-semibold">State</th>
+                  <th class="py-2.5 px-3 font-semibold">Shipment / Ref</th>
+                  <th class="py-2.5 px-3 font-semibold">Rule</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Billed</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Contract</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Claim</th>
+                </tr>
+              </thead>
+              <tbody id="findingsBody" class="divide-y divide-[#E4E7EC] tabular"></tbody>
+            </table>
+          </div>
+          <div id="journalBalanceFooter" class="px-5 py-3 bg-[#ECFDF5] border-t border-[#E4E7EC] text-xs tabular text-[#065F46] font-medium"></div>
+        </div>
+
+        <!-- 4-Col Live Formula & Clause Inspector -->
+        <div class="lg:col-span-4 bg-white border border-[#E4E7EC] rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#E4E7EC] pb-3">
+            <span class="text-xs font-bold text-[#0B0F17]">Line-Item Proof Inspector</span>
+            <span id="inspBadge" class="tabular text-xs px-2 py-0.5 rounded bg-[#F2F4F7] text-[#0B0F17]">Row #1</span>
+          </div>
+          <div>
+            <h3 id="inspRuleTitle" class="text-sm font-bold text-[#0B0F17]">Select any finding row</h3>
+            <p id="inspReason" class="text-xs text-[#475467] mt-1 leading-relaxed"></p>
+          </div>
+          <div class="p-3.5 rounded-lg bg-[#090D16] text-white tabular text-xs space-y-1">
+            <div class="text-[11px] text-slate-400">Live .xlsx Dispute Cell Formula</div>
+            <div id="inspFormula" class="text-emerald-400">=I2-J2</div>
+            <div id="inspMath" class="text-slate-300"></div>
+          </div>
+          <button type="button" class="openPaywallTrigger btn-primary w-full py-2.5 px-4 text-xs font-semibold">Export Native .xlsx &amp; QBO/Xero Pack ($29)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SKU LANDED-COGS SUBLEDGER ==================== -->
+    <section id="tab-cogs" class="hidden view-swap space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#E4E7EC] pb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-[#0B0F17]">Monthly SKU Landed-COGS Allocation</h2>
+          <p class="text-sm text-[#475467]">Disputed fee-credit claims are automatically separated into <code>3PL Billing Claims Receivable</code> so SKU unit margins are never distorted by warehouse billing errors.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cogsSummaryBadge" class="tabular text-xs px-3 py-1.5 rounded-lg bg-[#ECFDF5] text-[#065F46] font-semibold"></span>
+          <button id="cogsExportCtaBtn" type="button" class="openPaywallTrigger btn-primary px-4 py-2 text-xs font-semibold">Export QBO &amp; Xero COGS Journals ($29)</button>
+        </div>
+      </div>
+      <div id="cogsMissingDimsBanner" role="status" class="hidden rounded-lg border border-[#FECDCA] bg-[#FEF3F2] px-4 py-2.5 text-xs text-[#7A271A]"></div>
+      <div id="cogsClaimBridgeNote" class="rounded-lg border border-[#E4E7EC] bg-[#FAFAFC] px-4 py-2.5 text-xs text-[#475467] tabular hidden"></div>
+
+      <div class="bg-white border border-[#E4E7EC] rounded-xl overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#F2F4F7] text-[#475467] border-b border-[#E4E7EC]">
+            <tr>
+              <th class="py-3 px-4 font-semibold">SKU Code</th>
+              <th class="py-3 px-4 font-semibold text-right">Units Shipped</th>
+              <th class="py-3 px-4 font-semibold text-right">Allocation Share</th>
+              <th class="py-3 px-4 font-semibold text-right">Net 3PL Freight Allocated</th>
+              <th class="py-3 px-4 font-semibold text-right">3PL Cost / Unit</th>
+              <th class="py-3 px-4 font-semibold text-right">Total Landed COGS / Unit</th>
+            </tr>
+          </thead>
+          <tbody id="cogsTableBody" class="divide-y divide-[#E4E7EC] tabular"></tbody>
+          <tfoot id="cogsTableFoot" class="bg-[#F2F4F7] border-t border-[#E4E7EC] font-semibold text-[#0B0F17] tabular"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FREE 166 vs 139 DIM & PEAK CALCULATOR ==================== -->
+    <section id="tab-calculator" class="hidden view-swap">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8">
+        <div class="lg:col-span-7 space-y-5">
+          <div>
+            <h2 id="calcHeading" class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">2026 ShipBob ÷166 vs ÷139 DIM &amp; Peak Surcharge Estimator</h2>
+            <p id="calcSubheading" class="text-sm text-[#475467] mt-1">Test any carton dimension, incremental rate, and 2026 Peak tier to quantify dimensional and peak billing leakage.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label id="lblCalcL" for="calcL" class="block text-xs font-semibold mb-1">Length (in)</label>
+              <input id="calcL" type="number" value="16" min="1" max="300" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label id="lblCalcW" for="calcW" class="block text-xs font-semibold mb-1">Width (in)</label>
+              <input id="calcW" type="number" value="12" min="1" max="300" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label id="lblCalcH" for="calcH" class="block text-xs font-semibold mb-1">Height (in)</label>
+              <input id="calcH" type="number" value="10" min="1" max="300" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label id="lblCalcActWt" for="calcActWt" class="block text-xs font-semibold mb-1">Actual Wt (lb)</label>
+              <input id="calcActWt" type="number" value="6" step="0.5" min="0.1" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblCalcRate" for="calcRatePerUnit" class="block text-xs font-semibold mb-1">Incremental Rate ($ / lb)</label>
+              <input id="calcRatePerUnit" type="number" value="0.85" step="0.05" min="0.05" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label for="calcPeakTierSelect" class="block text-xs font-semibold mb-1">2026 Peak Demand Tier</label>
+              <select id="calcPeakTierSelect" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="NONE" selected>Off-Peak Base ($0.00 / parcel)</option>
+                <option value="DEMAND_STD">Standard Peak Demand (+$0.50 / parcel)</option>
+                <option value="PEAK_OF_PEAK">Peak-of-Peak Nov 22–Dec 26 (+$0.85 / parcel)</option>
+                <option value="AHS_PEAK">Peak AHS Demand Surcharge (+$8.25 / parcel)</option>
+                <option value="LPS_PEAK">Peak LPS Demand Surcharge (+$92.50 / parcel)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-2">
+              <label for="calcMonthlyVol">Monthly Shipments of This Carton</label>
+              <span id="calcMonthlyVolLbl" class="tabular text-[#065F46]">1,200 shipments / mo</span>
+            </div>
+            <input id="calcMonthlyVol" type="range" min="100" max="15000" step="100" value="1200" class="w-full" />
+          </div>
+          <div class="grid grid-cols-3 gap-3 pt-3 border-t border-[#E4E7EC] text-xs">
+            <div class="p-3 rounded-lg bg-[#F2F4F7]">
+              <div id="lblCalcContractCard" class="text-[#475467]">Contract Wt (÷166)</div>
+              <div id="calcWt166" class="tabular text-base font-bold text-[#065F46] mt-0.5">12 lb</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#FEF3F2]">
+              <div id="lblCalcBilledCard" class="text-[#B42318]">Billed Wt (÷139)</div>
+              <div id="calcWt139" class="tabular text-base font-bold text-[#B42318] mt-0.5">14 lb</div>
+            </div>
+            <div class="p-3 rounded-lg bg-[#F2F4F7]">
+              <div class="text-[#475467]">Cubic Volume</div>
+              <div id="calcCubic" class="tabular text-base font-bold text-[#0B0F17] mt-0.5">1,920 in³</div>
+            </div>
+          </div>
+          <div id="calcSurchargeTriggerBadge" class="text-xs text-[#475467] tabular">AHS / LPS Trigger Status: Below 2026 AHS/LPS thresholds.</div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-xl bg-[#090D16] text-white p-7 space-y-4">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs text-slate-400">Estimated Annual Divisor Overcharge</span>
+            <button id="calcUnitToggle" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-emerald-300 border border-slate-700">Mode: Imperial (in/lb)</button>
+          </div>
+          <div id="calcAnnualBleed" class="editorial-head text-5xl text-emerald-400 tabular">$24,480 / yr</div>
+          <p id="calcMonthlyBleed" class="text-xs text-slate-300 tabular">$2,040 / month in silent weight-tier inflation on a single SKU.</p>
+          <button id="calcJumpAuditBtn" type="button" class="btn-primary w-full py-3 px-4 text-xs font-semibold">Audit Your Actual CSVs Now &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 10-BRAND BOOKKEEPER PRACTICE CONSOLE ==================== -->
+    <section id="tab-firm" class="hidden view-swap space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-[#E4E7EC] pb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-[#0B0F17]">Bookkeeper 10-Brand Practice Pass ($199/mo)</h2>
+          <p class="text-sm text-[#475467]">$19.90 per client brand. Standardize month-end 3PL audits and balanced QBO/Xero landed-COGS closes across your entire CAS roster.</p>
+        </div>
+        <button type="button" data-tier="agency_199" class="whopCheckoutBtn btn-primary px-4 py-2.5 text-xs font-semibold">Activate 10-Brand Pass ($199/mo)</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4"><div class="text-xs text-[#475467]">Effective Seat Cost</div><div class="tabular text-lg font-bold mt-1">$19.90 / brand</div></div>
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4"><div class="text-xs text-[#475467]">Active Brand Slots</div><div class="tabular text-lg font-bold text-[#065F46] mt-1">Up to 10 brands</div></div>
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4"><div class="text-xs text-[#475467]">QBO Row Limit Guard</div><div class="tabular text-lg font-bold mt-1">&lt;= 1,000 rows</div></div>
+        <div class="bg-white border border-[#E4E7EC] rounded-xl p-4"><div class="text-xs text-[#475467]">Client Privacy</div><div class="tabular text-lg font-bold text-[#065F46] mt-1">Zero-PII RAM</div></div>
+      </div>
+
+      <div class="bg-white border border-[#E4E7EC] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+        <div>
+          <label for="firmSlotSelect" class="block font-semibold text-[#0B0F17] mb-1">Client Slot (1–10)</label>
+          <select id="firmSlotSelect" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+            <option value="1">Slot 1 (Active Workspace)</option>
+            <option value="2">Slot 2</option>
+            <option value="3">Slot 3</option>
+            <option value="4">Slot 4</option>
+            <option value="5">Slot 5</option>
+            <option value="6">Slot 6</option>
+            <option value="7">Slot 7</option>
+            <option value="8">Slot 8</option>
+            <option value="9">Slot 9</option>
+            <option value="10">Slot 10</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="firmBrandNameInput" class="block font-semibold text-[#0B0F17] mb-1">Client Brand Name</label>
+          <input id="firmBrandNameInput" type="text" placeholder="e.g. HydraPeak Labs LLC" class="field-control w-full px-3 py-2 text-base sm:text-xs" />
+        </div>
+        <div>
+          <button id="firmSaveSwitchBtn" type="button" class="btn-primary w-full px-4 py-2 text-xs font-semibold">Switch &amp; Audit Slot</button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#E4E7EC] rounded-xl overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#F2F4F7] text-[#475467] border-b border-[#E4E7EC]">
+            <tr>
+              <th class="py-3 px-4 font-semibold">Client Slot</th>
+              <th class="py-3 px-4 font-semibold">3PL Preset</th>
+              <th class="py-3 px-4 font-semibold text-right">Monthly Spend</th>
+              <th class="py-3 px-4 font-semibold text-right">Claims Flagged</th>
+              <th class="py-3 px-4 font-semibold text-right">ERP Output</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E4E7EC] tabular">
+            <tr><td class="py-3 px-4 font-sans font-semibold">01 &middot; Active Workspace Brand</td><td class="py-3 px-4 font-sans" id="firmSlot1Preset">ShipBob (US)</td><td class="py-3 px-4 text-right" id="firmSlot1Billed">$0.00</td><td class="py-3 px-4 text-right text-[#B42318] font-semibold" id="firmSlot1Rec">+$0.00</td><td class="py-3 px-4 text-right text-[#065F46]">Live in Tab 1</td></tr>
+            <tr><td class="py-3 px-4 font-sans font-semibold">02 &middot; Example Client A (Sample)</td><td class="py-3 px-4 font-sans">ShipHero</td><td class="py-3 px-4 text-right">$9,120.00</td><td class="py-3 px-4 text-right text-[#B42318] font-semibold">+$640.10</td><td class="py-3 px-4 text-right text-[#065F46]">Xero Balanced</td></tr>
+            <tr><td class="py-3 px-4 font-sans font-semibold">03 &middot; Example Client B (Sample)</td><td class="py-3 px-4 font-sans">Red Stag</td><td class="py-3 px-4 text-right">$31,200.00</td><td class="py-3 px-4 text-right text-[#B42318] font-semibold">+$2,910.00</td><td class="py-3 px-4 text-right text-[#065F46]">QBO Balanced</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FORMAL CONTRACTUAL DISPUTE NOTICE ==================== -->
+    <section id="tab-notice" class="hidden view-swap space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E7EC] pb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-[#0B0F17]">Contractual Billing Dispute &amp; Credit Request Notice</h2>
+          <p class="text-sm text-[#475467]">Generated dynamically from your active audit findings and selected 3PL SLA clause.</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="copyNoticeBtn" type="button" class="btn-secondary px-4 py-2 text-xs font-semibold">Copy Markdown Notice</button>
+          <button type="button" class="openPaywallTrigger btn-primary px-4 py-2 text-xs font-semibold">Unlock .md + .xlsx Bundle ($29)</button>
+        </div>
+      </div>
+      <div class="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-4 py-3 text-xs text-[#7A271A]">
+        <strong>Pre-Dispute False-Positive Check:</strong> All flagged lines are <strong>Verified Variance Candidates</strong> against the selected 3PL policy. Before sending to Merchant Care, confirm your <strong>Contract Rate Card Overrides (Custom MSA)</strong> in Tab 1 (free picks, extra pick rate, storage cap, DIM divisor, and any negotiated fuel or multi-box exceptions).
+      </div>
+      <div id="noticePreviewBox" class="bg-white border border-[#E4E7EC] rounded-xl p-6 text-xs leading-relaxed text-[#0B0F17] overflow-x-auto space-y-3"></div>
+    </section>
+
+    <!-- Legal, Privacy, Refund & POPIA/GDPR Modal -->
+    <div id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle" class="fixed inset-0 z-50 hidden bg-black/55 flex items-center justify-center p-4">
+      <div class="w-full max-w-2xl bg-white rounded-2xl border border-[#E4E7EC] p-6 sm:p-8 modal-scroll max-h-[90vh] overflow-y-auto space-y-5">
+        <div class="flex items-start justify-between gap-4 border-b border-[#E4E7EC] pb-3">
+          <div>
+            <h2 id="legalModalTitle" class="text-lg font-bold text-[#0B0F17]">Legal, Zero-PII Privacy &amp; Refund Policy</h2>
+            <p class="text-xs text-[#475467] mt-0.5">FulfillAudit (<span translate="no">fulfillaudit.com</span>) &mdash; POPIA (Act 4 of 2013) &amp; GDPR Notice</p>
+          </div>
+          <button id="closeLegalBtn" type="button" class="px-2.5 py-1 rounded text-xs font-semibold text-[#475467] border border-[#E4E7EC]">Esc</button>
+        </div>
+        <div class="space-y-4 text-xs text-[#475467] leading-relaxed">
+          <div>
+            <h3 class="font-bold text-[#0B0F17] mb-1">1. 100% Client-Side Volatile RAM Architecture (0 Bytes Audit Egress)</h3>
+            <p>All uploaded CSV/XLSX files, SKU unit costs, MSA rate card overrides, and 9-rule audit computations run 100% locally inside your browser&rsquo;s memory. Customer names, emails, addresses, invoice lines, and COGS allocations are never transmitted to our servers during an audit (disconnect your Wi-Fi to verify 0 outbound audit requests). Network requests occur only when loading static site files from Cloudflare or when you explicitly initiate a Whop USD checkout or receipt lookup (<code>/api/checkout/whop*</code>).</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#0B0F17] mb-1">2. Information Officer (POPIA s55) &amp; Cross-Border Transfers (POPIA s72)</h3>
+            <p><strong>Trading Entity:</strong> FulfillAudit (<span translate="no">https://fulfillaudit.com</span>, KwaZulu-Natal, Republic of South Africa). <strong>Designated Information Officer:</strong> Nikhar Bechan (<span class="tabular text-[#0B0F17]">privacy@fulfillaudit.com</span> &middot; <span class="tabular text-[#0B0F17]">support@fulfillaudit.com</span>; physical service address furnished on verified request). Under POPIA s72 and GDPR, static asset delivery and optional Whop payment verification run via Cloudflare, Inc. and Merchant of Record <strong>Whop, Inc.</strong> (USA). Read full standalone pages at <a href="/privacy/" class="underline text-[#0B0F17]">/privacy/</a> and <a href="/terms/" class="underline text-[#0B0F17]">/terms/</a>.</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#0B0F17] mb-1">3. Terms, ECTA s43(1) / s42(2)(f) Digital Supply &amp; Independent Utility Notice</h3>
+            <p>FulfillAudit is offered strictly for commercial B2B operations and is not affiliated with ShipBob, ShipHero, ShipMonk, Red Stag, Amazon, Walmart, TikTok, Shopify, Intuit, or Xero. Digital export downloads begin immediately upon unlock (statutory ECTA s44 cooling-off does not apply per s42(2)(f), without limiting our 30-day guarantee below). You remain responsible for verifying your signed MSA terms (including storage caps) and Chart of Accounts mappings prior to submission.</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#0B0F17] mb-1">4. Refund &amp; Cancellation Policy</h3>
+            <p>Single-Invoice Dispute Packs ($29) carry a 30-day refund of your $29 FulfillAudit fee if exported QBO/Xero journals generated from unmodified exports fail to balance or import, or if the audit flags $0 in variance candidates. Refunds do not depend on, and we do not guarantee, any credit or decision from your 3PL. Monthly subscriptions ($99/mo and $199/mo) can be cancelled anytime before the next billing cycle via your Whop receipt portal.</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#0B0F17] mb-1">5. Limitation of Liability &amp; Governing Law</h3>
+            <p>To the maximum extent permitted by applicable law, FulfillAudit is provided &ldquo;as is&rdquo; without implied warranties, and our aggregate liability for any claim arising out of use of the software is strictly capped at the total fees paid by you to FulfillAudit in the twelve (12) months preceding the claim. FulfillAudit shall not be liable for indirect, consequential, or lost-profit damages. These terms are governed by the laws of the Republic of South Africa without regard to conflict-of-law principles.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Static Comparison Table: FulfillAudit vs Contingency Auditors & ChatGPT -->
+    <section id="comparison" class="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-4">
+      <div>
+        <h2 class="text-xl font-bold text-[#0B0F17]">FulfillAudit vs ChatGPT &amp; Contingency Parcel Auditors</h2>
+        <p class="text-xs text-[#475467] mt-1">Why e-commerce CFOs and CAS bookkeepers run 9 deterministic 3PL rules locally instead of handing NDAs to cloud chatbots or giving up 35%&ndash;50% of recovered claims forever.</p>
+      </div>
+      <div class="overflow-x-auto border border-[#E4E7EC] rounded-lg">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#F2F4F7] text-[#475467] border-b border-[#E4E7EC]">
+            <tr>
+              <th class="py-3 px-4 font-semibold">Category</th>
+              <th class="py-3 px-4 font-bold text-[#065F46] bg-[#ECFDF5]/40">FulfillAudit (Local Browser RAM)</th>
+              <th class="py-3 px-4 font-semibold">Contingency Parcel Auditors (35%&ndash;50% Fee)</th>
+              <th class="py-3 px-4 font-semibold">ChatGPT / Cloud AI Chatbots</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E4E7EC] text-[#475467]">
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">Data Privacy &amp; Client NDAs</td>
+              <td class="py-3 px-4 font-semibold text-[#065F46] bg-[#ECFDF5]/40">0 bytes leave browser RAM (verify offline)</td>
+              <td class="py-3 px-4">Cloud portal upload</td>
+              <td class="py-3 px-4">Uploads customer names &amp; addresses to cloud AI</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">Audit &amp; Math Accuracy</td>
+              <td class="py-3 px-4 font-semibold text-[#065F46] bg-[#ECFDF5]/40">9 deterministic rules across 1,000+ rows with balanced GL proof</td>
+              <td class="py-3 px-4">Carrier-only focus (misses 3PL storage/WRO/pick rules)</td>
+              <td class="py-3 px-4">Drops rows and drifts on large multi-CSV reconciliations</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">QBO &amp; Xero Accounting Close</td>
+              <td class="py-3 px-4 font-semibold text-[#065F46] bg-[#ECFDF5]/40">Balanced Landed-COGS journals isolating Claims Receivable (QBO &lt;=1,000-row safe)</td>
+              <td class="py-3 px-4">No landed-COGS journal export</td>
+              <td class="py-3 px-4">Unverified plain-text tables</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-semibold text-[#0B0F17]">Pricing</td>
+              <td class="py-3 px-4 font-semibold text-[#065F46] bg-[#ECFDF5]/40">$29 once-off or $99&ndash;$199/mo flat</td>
+              <td class="py-3 px-4">35%&ndash;50% of every recovered dollar forever</td>
+              <td class="py-3 px-4">Monthly chat fee plus manual spreadsheet cleanup</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Visible FAQ matching FAQPage JSON-LD -->
+    <section id="faq" class="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-4">
+      <h2 class="text-xl font-bold text-[#0B0F17]">Frequently Asked Questions</h2>
+      <div class="space-y-3 text-xs">
+        <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]" open>
+          <summary class="font-semibold text-[#0B0F17] cursor-pointer">How does FulfillAudit keep customer PII off the server?</summary>
+          <p class="mt-2 text-[#475467] leading-relaxed">All uploaded CSV and XLSX exports are parsed 100% locally inside volatile browser RAM where customer names, emails, street addresses, phone numbers, and tax or IP identifiers are stripped and 0 bytes of invoice, SKU, or audit data ever leave your browser.</p>
+        </details>
+        <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+          <summary class="font-semibold text-[#0B0F17] cursor-pointer">Why compare a 166 vs 139 dimensional weight divisor?</summary>
+          <p class="mt-2 text-[#475467] leading-relaxed">US domestic ShipBob shipments over 1,728 cubic inches use a 166 DIM divisor, whereas commercial carrier tariffs often use 139. Applying 139 instead of 166 inflates billable package weight.</p>
+        </details>
+        <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+          <summary class="font-semibold text-[#0B0F17] cursor-pointer">How do QuickBooks Online and Xero COGS journals stay balanced?</summary>
+          <p class="mt-2 text-[#475467] leading-relaxed">Verified fee-credit claims are separated into 3PL Billing Claims Receivable before allocating net fulfillment costs across SKUs, ensuring Debits equal Credits to the exact cent.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="pt-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap items-center justify-between gap-3">
+      <span>FulfillAudit is an independent reconciliation utility and is not affiliated with ShipBob, ShipHero, ShipMonk, Red Stag, Shopify, Intuit, or Xero.</span>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/tools/2026-peak-surcharge-calculator" class="underline hover:text-[#0B0F17]">2026 Peak Calculator</a>
+        <a href="/tools/shipbob-storage-honeycombing-calculator" class="underline hover:text-[#0B0F17]">Honeycombing &amp; 15 oz Cliff</a>
+        <a href="/tools/3pl-dispute-letter-generator" class="underline hover:text-[#0B0F17]">Dispute Letter Generator</a>
+        <a href="/audit3pl-implentio-alternative/" class="underline hover:text-[#0B0F17]">Audit3PL Alternative</a>
+        <a href="/shipbob-wro-uro-receiving-fees/" class="underline hover:text-[#0B0F17]">WRO/URO Fees</a>
+        <a href="/shipbob-15-oz-residential-surcharge-cliff/" class="underline hover:text-[#0B0F17]">15 oz Cliff</a>
+        <a href="/shipbob-dim-weight-calculator/" class="underline hover:text-[#0B0F17]">166 vs 139 DIM Guide</a>
+        <a href="/shipbob-clause-5-7-dispute/" class="underline hover:text-[#0B0F17]">Clause 5.7 Guide</a>
+        <a href="/3pl-landed-cogs-quickbooks-xero/" class="underline hover:text-[#0B0F17]">QBO &amp; Xero COGS Guide</a>
+        <a href="/privacy/" class="underline hover:text-[#0B0F17]">Privacy (POPIA)</a>
+        <a href="/terms/" class="underline hover:text-[#0B0F17]">Terms (ECTA)</a>
+        <a href="mailto:support@fulfillaudit.com" class="underline hover:text-[#0B0F17]">support@fulfillaudit.com</a>
+        <button id="openLegalBtn" type="button" class="underline hover:text-[#0B0F17] font-medium">Summary &amp; Refunds</button>
+        <span class="tabular text-[#0B0F17]">100% Client-Side (0 Bytes Sent)</span>
+      </div>
+    </footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# FulfillAudit
+
+> 100% Client-Side 9-Rule 3PL Invoice Overcharge Auditor & Monthly SKU Landed-COGS Subledger (`https://fulfillaudit.com/`)
+
+## Core Capabilities & Free Tools
+- [9-Rule 3PL Overcharge Audit Workbench](https://fulfillaudit.com/#audit): Parses ShipBob (all 6 split CSV/XLSX exports), ShipMonk, ShipHero, Red Stag, Custom 3PLs, and Shopify files 100% locally in browser RAM (0 bytes network egress during audit) and flags `DUP_FEE`, `OFF_PEAK`, `INVALID_DIM_SURCHARGE` (incl. 15.01–15.99 oz $2.83 residential cliff), `PRE_PICK_CANCEL`, `EXTRA_PICK_OVERCOUNT`, `STALLED_NCT_LIT`, `FEE_DRIFT`, `STORAGE_HONEYCOMB`, and `WRO_URO_OVERCHARGE`.
+- [2026 Peak Surcharge Calculator](https://fulfillaudit.com/tools/2026-peak-surcharge-calculator): Calculates Q4 2026 Peak demand surcharges and cutoff windows across UPS, FedEx (incl. 10,368 in³ AHS & 17,280 in³ Oversize cubic triggers), USPS (6% Peak + 8% temporary surcharge), and Amazon FBA/Shipping.
+- [ShipBob Storage Honeycombing & 15 oz Cliff Calculator](https://fulfillaudit.com/tools/shipbob-storage-honeycombing-calculator): Quantifies monthly air storage waste across Bin ($5/mo), Shelf ($10/mo), and Pallet ($40/mo) locations plus the 15.01–15.99 oz $2.83 residential cliff.
+- [Free 3PL Dispute Letter Generator](https://fulfillaudit.com/tools/3pl-dispute-letter-generator): Builds copy-paste ShipBob Merchant Care tickets and Claims Portal emails citing Clause 13.1 $100 uninsured post-settlement caps, WRO/URO grace periods ($25/d & $10/d), and post-Jan 16/17 peak cutoff violations.
+
+## Guides & Comparisons
+- [Audit3PL & Implentio Alternative](https://fulfillaudit.com/audit3pl-implentio-alternative/): Side-by-side comparison of 0-byte browser-local 3PL auditing and QBO/Xero Landed-COGS vs cloud portals, enterprise minimums, and 35%–50% contingency parcel auditors.
+- [How to Dispute ShipBob WRO & URO Receiving Fees](https://fulfillaudit.com/shipbob-wro-uro-receiving-fees/): Breakdown of $25/day Lack of WRO holds, $10/day Barcode/Overage holds, >2h $45/hr receiving labor overruns, and duplicate Hub WROs under Clause 5.7.
+- [ShipBob 15.01–15.99 oz Residential Surcharge ($2.83) Cliff](https://fulfillaudit.com/shipbob-15-oz-residential-surcharge-cliff/): Explains sub-1 lb USPS Ground Advantage vs $2.83/order residential surcharge cliffs and Export Orders Oz auditing.
+- [ShipBob 166 vs 139 DIM Weight Calculator Guide](https://fulfillaudit.com/shipbob-dim-weight-calculator/): US domestic 166 DIM divisor (>1,728 in³) vs commercial 139 carrier divisors and 2026 AHS/LPS thresholds.
+- [ShipBob Clause 5.7 Billing Dispute Guide](https://fulfillaudit.com/shipbob-clause-5-7-dispute/): Preserving the 30-calendar-day written dispute window and Clause 13.1 LIT/NCT claim windows.
+- [3PL Landed-COGS for QuickBooks Online & Xero](https://fulfillaudit.com/3pl-landed-cogs-quickbooks-xero/): Separates verified fee-credit claims into `3PL Billing Claims Receivable` and exports balanced QBO (`<= 1,000` rows) and Xero Manual Journal CSVs.
+
+## Pricing (USD) & Guarantee
+- **Single-Invoice Dispute Pack:** `$29` one-time (100% credited toward Month 1 of `$99/mo` within 14 days via promo `AUDIT29CREDIT`). Carries a 30-day refund of your `$29` FulfillAudit fee if QBO/Xero journals from unmodified exports fail to balance or import, or if the audit flags `$0` in variance candidates.
+- **Brand Watchdog & Monthly COGS Close:** `$99/month` (1 brand, unlimited weekly invoices).
+- **Bookkeeper 10-Brand Pass:** `$199/month` (up to 10 client brands).
+
+## Legal & Sitemap
+- [Privacy Policy (POPIA & GDPR)](https://fulfillaudit.com/privacy/)
+- [Terms of Service (ECTA)](https://fulfillaudit.com/terms/)
+- [XML Sitemap](https://fulfillaudit.com/sitemap.xml)

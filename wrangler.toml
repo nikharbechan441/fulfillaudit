@@ -1,0 +1,35 @@
+name = "fulfillcheck"
+main = "src/worker/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "fulfillaudit.com", custom_domain = true },
+  { pattern = "www.fulfillaudit.com", custom_domain = true }
+]
+
+[assets]
+directory = "./src/client"
+binding = "ASSETS"
+run_worker_first = ["/*"]
+
+[vars]
+APP_ENV = "production"
+ALLOW_SANDBOX_UNLOCK = "false"
+WHOP_API_BASE = "https://api.whop.com/api/v1"
+WHOP_ACCOUNT_ID = "biz_BHRbxa0MkhLlMA"
+WHOP_PLAN_SINGLE_29 = "plan_SpbR3biPH9wx8"
+WHOP_PLAN_BRAND_99 = "plan_Tuffmn7QiOxWX"
+WHOP_PLAN_BRAND_UPGRADE_70 = "plan_Yx0gqcNzokTJm"
+WHOP_PLAN_AGENCY_199 = "plan_8ob5OTlf3OqEh"
+PUBLIC_BASE_URL = "https://fulfillaudit.com"
+
+# Secrets configured via `npx wrangler secret put <NAME>` (or .dev.vars locally):
+# - TOKEN_HMAC_SECRET
+# - WHOP_API_KEY
+# - WHOP_WEBHOOK_SECRET
+
+[[analytics_engine_datasets]]
+binding = "ANALYTICS"
+dataset = "fulfillaudit_events"

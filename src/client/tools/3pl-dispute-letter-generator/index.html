@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free 3PL Dispute Letter &amp; ShipBob Claims Generator — FulfillAudit</title>
+  <meta name="description" content="Free browser-local generator for ShipBob Merchant Care billing tickets and carrier dispute emails citing Clause 13.1 LIT caps, WRO/URO grace periods ($25/d &amp; $10/d), and Jan 16/17 peak cutoff rules." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://fulfillaudit.com/tools/3pl-dispute-letter-generator" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free 3PL Dispute Letter &amp; ShipBob Claims Generator" />
+  <meta property="og:description" content="Generate copy-paste 3PL billing dispute emails citing Clause 13.1 LIT rules, WRO/URO grace periods, and post-Jan 16/17 peak surcharges." />
+  <meta property="og:url" content="https://fulfillaudit.com/tools/3pl-dispute-letter-generator" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "FulfillAudit 3PL Dispute Letter Generator",
+        "url": "https://fulfillaudit.com/tools/3pl-dispute-letter-generator",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fulfillaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "3PL Dispute Letter Generator", "item": "https://fulfillaudit.com/tools/3pl-dispute-letter-generator" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is ShipBob's November 2026 Clause 13.1 Lost-in-Transit limit?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Uninsured Lost-in-Transit claims filed in the ShipBob Claims Portal between 7 and 45 days post-EDD are capped at $100 for non-Economy services ($25 for Standard Economy) and paid after carrier settlement." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you dispute WRO/URO $25/day Lack of WRO or $10/day Barcode holds?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Attach your valid WRO ID, ASNs, and receiving timestamps within the Clause 5.7 30-day billing dispute window to reverse duplicate Hub WRO fees and dock hold penalties." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <a href="/" class="text-base font-bold text-[#0B0F17]" translate="no">FulfillAudit</a>
+      <nav class="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#475467]">
+        <a href="/tools/2026-peak-surcharge-calculator" class="hover:text-[#0B0F17]">Peak Calculator</a>
+        <a href="/tools/shipbob-storage-honeycombing-calculator" class="hover:text-[#0B0F17]">Storage Honeycombing</a>
+        <a href="/tools/3pl-dispute-letter-generator" class="text-[#0B0F17] underline">Dispute Letter Generator</a>
+        <a href="/#audit" class="btn-primary px-3 py-1.5 text-xs">Audit 3PL CSVs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div class="space-y-2 border-b border-[#E4E7EC] pb-4">
+        <span class="inline-block px-2.5 py-0.5 rounded bg-[#ECFDF5] text-[#065F46] text-xs font-semibold">100% Client-Side &middot; Zero Network Egress</span>
+        <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">Free 3PL Billing Dispute &amp; ShipBob Claims Letter Generator</h1>
+        <p class="text-sm text-[#475467]">Generate copy-paste ShipBob Merchant Care tickets and carrier dispute notices citing November 2026 Clause 13.1 LIT rules, WRO/URO grace periods ($25/day Lack of WRO &amp; $10/day Barcode), and post-Jan 16/17 peak cutoff surcharges.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 space-y-3 text-xs">
+          <div>
+            <label for="dlTemplate" class="block font-semibold text-[#0B0F17] mb-1">Dispute Scenario</label>
+            <select id="dlTemplate" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+              <option value="CLAUSE57_FULL" selected>Clause 5.7 Consolidated Billing Credit Request (30d Window)</option>
+              <option value="LIT_13_1">Clause 13.1 Lost-in-Transit (7&ndash;45d) &amp; NCT (30d) Claims Portal</option>
+              <option value="WRO_URO">WRO / URO Receiving Grace Period ($25/d Lack of WRO &amp; $10/d Barcode)</option>
+              <option value="POST_PEAK">Post-Jan 16 / Jan 17 Lingering Peak &amp; Double AHS/LPS Surcharges</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="dlProvider" class="block font-semibold text-[#0B0F17] mb-1">3PL Provider</label>
+              <select id="dlProvider" class="field-control w-full px-3 py-2 text-base sm:text-xs font-medium">
+                <option value="ShipBob" selected>ShipBob</option>
+                <option value="ShipMonk">ShipMonk</option>
+                <option value="ShipHero">ShipHero</option>
+                <option value="Red Stag Fulfillment">Red Stag Fulfillment</option>
+                <option value="3PL Billing Team">Custom 3PL</option>
+              </select>
+            </div>
+            <div>
+              <label for="dlBrand" class="block font-semibold text-[#0B0F17] mb-1">Brand / Merchant Name</label>
+              <input id="dlBrand" type="text" value="Acme Goods LLC" class="field-control w-full px-3 py-2 text-base sm:text-xs" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="dlInvoiceIds" class="block font-semibold text-[#0B0F17] mb-1">Invoice ID(s)</label>
+              <input id="dlInvoiceIds" type="text" value="INV-2026-88410, INV-2026-88902" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label for="dlRefs" class="block font-semibold text-[#0B0F17] mb-1">Shipment / WRO ID(s)</label>
+              <input id="dlRefs" type="text" value="SB-90501, SB-90504, WRO-7712" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="dlAmount" class="block font-semibold text-[#0B0F17] mb-1">Credit Requested (USD)</label>
+              <input id="dlAmount" type="text" value="772.80" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+            <div>
+              <label for="dlInvDate" class="block font-semibold text-[#0B0F17] mb-1">Earliest Invoice / EDD Date</label>
+              <input id="dlInvDate" type="date" value="2026-11-08" class="field-control w-full px-3 py-2 text-base sm:text-xs tabular" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button id="dlCopyBtn" type="button" class="btn-primary px-4 py-2 text-xs font-semibold">Copy Ticket Text</button>
+            <button id="dlDownloadBtn" type="button" class="btn-secondary px-4 py-2 text-xs font-semibold">Download .txt</button>
+          </div>
+          <p id="dlStatus" role="status" class="text-xs text-[#065F46] font-medium"></p>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <label for="dlPreview" class="block text-xs font-semibold text-[#0B0F17]">Generated Merchant Care Ticket / Dispute Email</label>
+          <textarea id="dlPreview" rows="16" class="field-control w-full p-4 text-xs font-mono leading-relaxed min-h-64 resize-y" readonly></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span class="text-xs text-[#475467]">Need the exact line-item Excel evidence workbook &amp; balanced QBO/Xero journals?</span>
+            <a href="/#audit" class="btn-primary px-4 py-2 text-xs font-semibold">Run Full 9-Rule CSV Audit (0 Bytes Sent) &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-3 text-xs text-[#475467]">
+      <h2 class="text-lg font-bold text-[#0B0F17]">Frequently Asked Questions</h2>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]" open>
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">What is ShipBob&rsquo;s November 2026 Clause 13.1 Lost-in-Transit cap?</summary>
+        <p class="mt-2 leading-relaxed">Uninsured Lost-in-Transit claims filed in the Claims Portal within 7&ndash;45 days post-EDD carry a $100 cap ($25 for Standard Economy) and settle after carrier claim resolution.</p>
+      </details>
+      <details class="border border-[#E4E7EC] rounded-lg p-3 bg-[#FAFAFC]">
+        <summary class="font-semibold text-[#0B0F17] cursor-pointer">How should I separate Merchant Care tickets from Claims Portal filings?</summary>
+        <p class="mt-2 leading-relaxed">Submit invoice overcharges (DIM/AHS/LPS, WRO/URO, peak cutoff errors, storage honeycombing, pre-pick cancels) under Clause 5.7 within 30 days, and route stalled Lost-in-Transit cargo claims directly through the Claims Portal.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap justify-between gap-3">
+    <a href="/" class="underline hover:text-[#0B0F17]">&larr; Back to FulfillAudit 9-Rule Workbench</a>
+    <div class="flex flex-wrap gap-3">
+      <a href="/privacy/" class="underline hover:text-[#0B0F17]">Privacy (POPIA)</a>
+      <a href="/terms/" class="underline hover:text-[#0B0F17]">Terms (ECTA)</a>
+    </div>
+  </footer>
+  <script type="module" src="/tools/3pl-dispute-letter-generator.js"></script>
+</body>
+</html>

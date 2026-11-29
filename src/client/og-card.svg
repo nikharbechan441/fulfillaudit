@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#090D16"/>
+  <rect x="64" y="64" width="1072" height="502" rx="20" fill="#0B0F17" stroke="#1E293B" stroke-width="2"/>
+  <g transform="translate(112, 128) scale(1.6)">
+    <rect width="40" height="40" rx="9" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+    <path d="M9 12H25L21 17H9V12Z" fill="#FFFFFF"/>
+    <path d="M9 20.5H18.5L15.5 25.5H9V20.5Z" fill="#98A2B3"/>
+    <path d="M18.5 25.5L22.5 29.5L31.5 14.5H26.2L21.8 22.2L18.5 20.5V25.5Z" fill="#10B981"/>
+  </g>
+  <text x="196" y="172" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="700">FulfillAudit</text>
+  <text x="112" y="275" fill="#FFFFFF" font-family="Georgia, serif" font-size="54" font-weight="500">Zero-PII 3PL Invoice Auditor</text>
+  <text x="112" y="340" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="30">&amp; Monthly SKU Landed-COGS Subledger</text>
+  <text x="112" y="430" fill="#6EE7B7" font-family="monospace" font-size="22">Browser-Local PII Purge · 7 Audit Rules · QBO &amp; Xero Journals · Native .xlsx</text>
+  <text x="112" y="505" fill="#94A3B8" font-family="monospace" font-size="22">https://fulfillaudit.com</text>
+</svg>

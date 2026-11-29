@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3PL Landed COGS for QuickBooks &amp; Xero — FulfillAudit</title>
+  <meta name="description" content="Separate disputed 3PL overcharges into Claims Receivable and export balanced QuickBooks Online (<=1,000 rows) and Xero Manual Journal CSVs." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://fulfillaudit.com/3pl-landed-cogs-quickbooks-xero/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="3PL Landed COGS for QuickBooks &amp; Xero — FulfillAudit" />
+  <meta property="og:description" content="Allocate monthly 3PL freight, picks, and storage across SKUs with balanced QBO and Xero journal imports." />
+  <meta property="og:url" content="https://fulfillaudit.com/3pl-landed-cogs-quickbooks-xero/" />
+  <meta property="og:image" content="https://fulfillaudit.com/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://fulfillaudit.com/og-card.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "Monthly 3PL Landed-COGS Allocation for QBO & Xero",
+        "url": "https://fulfillaudit.com/3pl-landed-cogs-quickbooks-xero/",
+        "publisher": { "@type": "Organization", "name": "FulfillAudit", "url": "https://fulfillaudit.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fulfillaudit.com/" },
+          { "@type": "ListItem", "position": 2, "name": "3PL Landed COGS for QuickBooks & Xero", "item": "https://fulfillaudit.com/3pl-landed-cogs-quickbooks-xero/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-white border-b border-[#E4E7EC]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <a href="/" class="text-base font-bold text-[#0B0F17]" translate="no">FulfillAudit</a>
+      <nav class="flex items-center gap-4 text-xs font-semibold text-[#475467]">
+        <a href="/#cogs" class="hover:text-[#0B0F17]">SKU Landed-COGS Tab</a>
+        <a href="/#audit" class="btn-primary px-3 py-1.5 text-xs">Open Workbench</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+    <section class="bg-white border border-[#E4E7EC] rounded-2xl p-6 sm:p-8 space-y-4">
+      <h1 class="editorial-head text-3xl sm:text-4xl text-[#0B0F17]">Monthly 3PL Landed-COGS Allocation for QBO &amp; Xero</h1>
+      <p class="text-sm text-[#475467]">Dumping weekly 3PL invoices into a single Freight Expense account distorts SKU gross margins and embeds warehouse billing errors in COGS. FulfillAudit separates verified fee-credit claims before allocating net 3PL spend across shipped SKUs.</p>
+      <div class="bg-[#FAFAFC] border border-[#E4E7EC] rounded-xl p-4 text-xs space-y-2">
+        <div class="font-bold text-[#0B0F17]">Balanced 3-Part Journal Structure (Debits === Credits to the Exact Cent)</div>
+        <ul class="space-y-1 text-[#475467]">
+          <li><strong>DR</strong> <code>Cost of Goods Sold:3PL Fulfillment &amp; Freight-Out</code> &mdash; Net 3PL spend allocated by Weight, Cubic Volume, Units, or Revenue</li>
+          <li><strong>DR</strong> <code>Other Current Assets:3PL Billing Claims Receivable</code> &mdash; Verified overcharges pending 3PL credit memo</li>
+          <li><strong>CR</strong> <code>Accounts Payable:3PL Fulfillment Clearing</code> &mdash; Total gross 3PL invoices reconciled</li>
+        </ul>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 rounded-xl border border-[#E4E7EC] bg-white space-y-1">
+          <div class="font-bold text-[#0B0F17]">QuickBooks Online (&le; 1,000-Row Guard)</div>
+          <p class="text-[#475467]">Catalogs with 1,000+ SKUs automatically roll tail SKUs into a consolidated line so QBO CSV imports never fail Intuit&rsquo;s 1,000-row limit.</p>
+        </div>
+        <div class="p-4 rounded-xl border border-[#E4E7EC] bg-white space-y-1">
+          <div class="font-bold text-[#0B0F17]">Xero Manual Journal CSV</div>
+          <p class="text-[#475467]">Uses exact <code>*Narration</code>, <code>*Date</code>, <code>*AccountCode</code>, <code>*TaxRate</code>, <code>*Amount</code>, and <code>SKU</code> tracking columns summing strictly to <code>0.00</code>.</p>
+        </div>
+      </div>
+      <div class="pt-3 flex flex-wrap gap-3">
+        <a href="/#cogs" class="btn-primary px-4 py-2.5 text-xs font-semibold">Preview SKU Landed-COGS Subledger &rarr;</a>
+        <a href="/#audit" class="btn-secondary px-4 py-2.5 text-xs font-semibold">Upload Monthly CSVs</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-[#E4E7EC] text-xs text-[#475467] flex flex-wrap justify-between gap-2">
+    <a href="/" class="underline hover:text-[#0B0F17]">&larr; Back to FulfillAudit Workbench</a>
+    <span>Independent reconciliation utility &middot; Not affiliated with Intuit Inc. or Xero Limited.</span>
+  </footer>
+</body>
+</html>
